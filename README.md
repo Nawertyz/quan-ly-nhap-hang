@@ -129,8 +129,8 @@ Sau khi có địa chỉ website, vào Supabase **Authentication → URL Configu
 
 ## 11. Kiểm thử
 
-- `npm run test` – 84 test Vitest (nhập sản phẩm từ Excel, trả hàng một phần, đơn cần chú ý, công thức tiền/doanh thu/ship/cọc/công nợ, nhập hàng và tỷ giá, giá vốn, tồn kho, xuất CSV và Excel (đọc lại file để kiểm tra), kiểm tra tải ảnh, chuyển hướng khi chưa đăng nhập, bảng/modal).
-- `bash supabase/tests/run-local.sh` – kiểm thử SQL trên PostgreSQL thường (đặt `PGHOST PGPORT PGUSER`): nhập hàng, giá vốn, giao một lần, hủy/hoàn tồn, cọc/thanh toán nhiều lần/thừa, RLS giữa hai cửa hàng, vai trò viewer/staff/owner, storage, xung đột phiên bản, hai phiên giao đồng thời, và thử "tấn công" (người ngoài, chưa đăng nhập, nhân viên, người chỉ xem cố sửa dữ liệu trái phép).
+- `npm run test` – 103 test Vitest (nhập sản phẩm từ Excel, trả hàng một phần, đơn cần chú ý, công thức tiền/doanh thu/ship/cọc/công nợ, nhập hàng và tỷ giá, giá vốn, tồn kho, xuất CSV và Excel (đọc lại file để kiểm tra), kiểm tra tải ảnh, chuyển hướng khi chưa đăng nhập, bảng/modal).
+- Bộ lịch sử dừng ở schema 007. Xem hướng dẫn kiểm tra migration 012 bên dưới.
 - Kiểm tra bố cục: đã chạy trình duyệt thật (Chromium) với dữ liệu giả lập ở chiều rộng 320, 375, 390, 430, 768, 1280px cho 10 trang: không tràn ngang.
 
 ## 12. Hạn chế đã biết
@@ -164,3 +164,19 @@ Bạn cần tự làm trên Supabase và hosting:
 4. Authentication → URL Configuration: đặt Site URL là tên miền web thật.
 5. Không commit file `.env`. Nếu lỡ lộ key, vào Supabase tạo key mới và xóa key cũ.
 6. Bật sao lưu của Supabase và xuất Excel định kỳ.
+
+## Kiểm tra kỹ thuật
+
+Dùng PostgreSQL 17 cục bộ riêng với quyền tạo DB và role thử nghiệm. Đặt PGHOST=127.0.0.1, PGPORT và PGUSER phù hợp. Sau `npm ci`, `npm run build` và `npm ci --prefix cloudflare --ignore-scripts`, chạy `bash supabase/tests/run-current.sh` rồi `bash cloudflare/run-local.sh`. Bộ thứ hai dùng Python 3.12, Node 24 và Miniflare. Không trỏ đến production. `bash supabase/tests/run-local.sh` chỉ kiểm tra logic lịch sử đến 007. Dùng `wrangler deploy --dry-run --config wrangler.qa.jsonc` để kiểm tra đóng gói.
+
+Bảo toàn RLS, Auth, Storage, logic tồn kho và RPC. Cần đối soát toàn bộ dữ liệu thật, xác minh binding Worker từ xa và phục hồi với dữ liệu mới. Audit npm còn 2 High và 5 Moderate.
+
+[Hồ sơ nghiệm thu](docs/ACCEPTANCE_REPORT.md) · [Chuyển đổi](docs/MIGRATION_REPORT.md)
+
+## Kiểm tra kỹ thuật
+
+Dùng PostgreSQL 17 cục bộ riêng với quyền tạo DB và role thử nghiệm. Đặt PGHOST=127.0.0.1, PGPORT và PGUSER phù hợp. Sau `npm ci`, `npm run build` và `npm ci --prefix cloudflare --ignore-scripts`, chạy `bash supabase/tests/run-current.sh` rồi `bash cloudflare/run-local.sh`. Bộ thứ hai dùng Python 3.12, Node 24 và Miniflare. Không trỏ đến production. `bash supabase/tests/run-local.sh` chỉ kiểm tra logic lịch sử đến 007. Dùng `wrangler deploy --dry-run --config wrangler.qa.jsonc` để kiểm tra đóng gói.
+
+Bảo toàn RLS, Auth, Storage, logic tồn kho và RPC. Cần đối soát toàn bộ dữ liệu thật, xác minh binding Worker từ xa và phục hồi với dữ liệu mới. Audit npm còn 2 High và 5 Moderate.
+
+[Hồ sơ nghiệm thu](docs/ACCEPTANCE_REPORT.md) · [Chuyển đổi](docs/MIGRATION_REPORT.md)
