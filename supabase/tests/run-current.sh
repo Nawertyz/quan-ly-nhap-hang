@@ -6,6 +6,7 @@ case "${PGHOST:-}" in
   localhost|127.0.0.1|/*) ;;
   *) echo "Set PGHOST to a local test server." >&2; exit 2 ;;
 esac
+unset PGHOSTADDR PGSERVICE
 db="naw_qa_${RANDOM}_$$"
 createdb "$db"
 trap 'dropdb "$db"' EXIT

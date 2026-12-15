@@ -3,11 +3,17 @@
 # Dùng PostgreSQL thường (xem README mục Kiểm thử). Biến: PGHOST PGPORT PGUSER.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-dropdb --if-exists naw_conc >/dev/null 2>&1 || true
-createdb naw_conc
-psql -d naw_conc -q -v ON_ERROR_STOP=1 -f supabase/tests/00_stubs.sql -f supabase/migrations/001_initial_schema.sql >/dev/null
+case "${PGHOST:-}" in
+  localhost|127.0.0.1|/*) ;;
+  *) echo "Set PGHOST to a local test server." >&2; exit 2 ;;
+esac
+unset PGHOSTADDR PGSERVICE
+db="naw_concurrency_${RANDOM}_$$"
+createdb "$db"
+trap 'dropdb "$db"' EXIT
+psql -X -d "$db" -q -v ON_ERROR_STOP=1 -f supabase/tests/00_stubs.sql -f supabase/migrations/001_initial_schema.sql >/dev/null
 U=00000000-0000-0000-0000-0000000000c1
-psql -d naw_conc -q -v ON_ERROR_STOP=1 >/dev/null <<SQL
+psql -X -d "$db" -q -v ON_ERROR_STOP=1 >/dev/null <<SQL
 insert into auth.users(id,email) values ('$U','c@test');
 insert into public.stores(id,name) values ('00000000-0000-0000-0000-0000000000cc','C');
 insert into public.store_members values ('00000000-0000-0000-0000-0000000000cc','$U','owner',now());
@@ -22,11 +28,31 @@ do \$\$ declare st uuid := '00000000-0000-0000-0000-0000000000cc'; p uuid; c uui
   perform public.save_sales_order(jsonb_build_object('store_id',st,'order_code','B','customer_id',c,'delivery_method','pickup','items',jsonb_build_array(jsonb_build_object('product_id',p,'quantity',1,'selling_price_vnd',1000))));
 end \$\$;
 SQL
-deliver() { psql -d naw_conc -q -c "select set_config('request.jwt.claim.sub','$U',false)" -c "select public.deliver_sales_order(id) from sales_orders where order_code='$1'" >/dev/null 2>&1 || true; }
-deliver A & deliver B & deliver A & deliver B & wait
-STOCK=$(psql -d naw_conc -Atc "select stock_quantity from products")
-SALES=$(psql -d naw_conc -Atc "select count(*) from stock_movements where movement_type='sale'")
-DELIVERED=$(psql -d naw_conc -Atc "select count(*) from sales_orders where delivery_status='delivered'")
+deliver() {
+  psql -X -d "$db" -q -v ON_ERROR_STOP=1 -c "select set_config('request.jwt.claim.sub','$U',false)" -f - >/dev/null <<SQL
+do \$\$
+begin
+  perform public.deliver_sales_order(id) from sales_orders where order_code='$1';
+exception when check_violation then
+  if sqlerrm not like 'Không đủ tồn kho%' and sqlerrm not like 'Đơn đã ở trạng thái%' then
+    raise;
+  end if;
+end \$\$;
+SQL
+}
+
+pids=()
+for order in A B A B; do
+  deliver "$order" &
+  pids+=("$!")
+done
+failed=0
+for pid in "${pids[@]}"; do
+  wait "$pid" || failed=1
+done
+if ((failed)); then exit 1; fi
+STOCK=$(psql -X -d "$db" -Atc "select stock_quantity from products")
+SALES=$(psql -X -d "$db" -Atc "select count(*) from stock_movements where movement_type='sale'")
+DELIVERED=$(psql -X -d "$db" -Atc "select count(*) from sales_orders where delivery_status='delivered'")
 echo "tồn=$STOCK, bản ghi bán=$SALES, đơn đã giao=$DELIVERED"
 [ "$STOCK" = "0" ] && [ "$SALES" = "1" ] && [ "$DELIVERED" = "1" ] && echo "CONCURRENCY OK: chỉ một đơn thắng, tồn không âm, không trừ trùng" || { echo "CONCURRENCY FAIL"; exit 1; }
-dropdb naw_conc
