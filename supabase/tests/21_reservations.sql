@@ -53,4 +53,8 @@ begin
   end if;
   raise notice 'OK reservation, oversell rollback, cancellation, delivery, Shopee Express';
 end $$;
+\if :{?keep_fixture}
+commit;
+\else
 rollback;
+\endif

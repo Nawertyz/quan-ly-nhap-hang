@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
 import { readFileSync } from 'node:fs'
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
 import { readProduct } from './products.mjs'
@@ -15,12 +16,18 @@ const mf = new Miniflare(convertV4MiniflareOptions({
   workers: [{
     name: 'qa',
     modules: true,
-    script: 'export default { fetch() { return new Response(null, { status: 404 }) } }',
+    compatibilityDate: '2026-12-01',
+    scriptPath: fileURLToPath(new URL('./worker.mjs', import.meta.url)),
+    assets: {
+      directory: fileURLToPath(new URL('../dist/', import.meta.url)),
+      binding: 'ASSETS',
+      assetConfig: { not_found_handling: 'single-page-application' },
+    },
     d1Databases: ['DB'],
   }],
 }))
 try {
-  const db = await mf.getD1Database('DB')
+  const db = await mf.getD1Database('DB', 'qa')
   const statements = schema.replace(/--[^\n]*/g, '').split(';').map(s => s.trim()).filter(Boolean)
   await db.batch(statements.map(sql => db.prepare(sql)))
   for (const table of order) {
@@ -53,6 +60,18 @@ try {
     db.prepare('UPDATE products SET stock_quantity = -1 WHERE id = ?').bind(product.id),
   ]), /CHECK constraint failed/i)
   assert.equal((await readProduct(db, member.user_id, product.store_id, product.id)).stock_quantity, before.stock_quantity)
+  const worker = await mf.getWorker('qa')
+  const check = await worker.scheduled()
+  assert.equal(check.outcome, 'ok')
+  const index = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8')
+  for (const route of ['/', '/orders']) {
+    const response = await mf.dispatchFetch('http://localhost' + route, {
+      headers: { 'Sec-Fetch-Mode': 'navigate', Accept: 'text/html' },
+    })
+    assert.equal(response.status, 200, route)
+    assert.equal(await response.text(), index)
+  }
+  console.log('Worker D1 check and SPA navigation OK')
   console.log('FK, member read, cross-store denial, batch rollback OK')
 } finally {
   await mf.dispose()

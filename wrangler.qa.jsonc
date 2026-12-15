@@ -1,0 +1,19 @@
+{
+  "name": "naw-store-qa",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "naw-store-qa-20261215",
+      "database_id": "e8e953af-b225-40e0-ba4b-af12736beadf"
+    }
+  ]
+}
