@@ -1,5 +1,7 @@
 # Naw Store – Hệ thống quản lý cửa hàng online
 
+[Hồ sơ kiểm thử](QA_PORTFOLIO.md) · [Kết quả E2E](qa/e2e.json) · [Kiểm tra báo cáo](qa/verify.test.mjs)
+
 Website quản lý nội bộ: nhập hàng Trung Quốc, sản phẩm & tồn kho, đơn khách mua, thu tiền/công nợ, chi phí vận chuyển, doanh thu – giá vốn – lợi nhuận, báo cáo ngày/tháng/năm. Chạy trên trình duyệt (iPhone, Android, tablet, máy tính), dữ liệu đồng bộ qua Supabase.
 
 Công nghệ: React + TypeScript + Vite, Tailwind CSS, Lucide, React Hook Form + Zod, Recharts, Supabase (Auth, PostgreSQL, Storage), Vitest + Testing Library. Phiên bản thư viện được khóa trong `package.json` và `package-lock.json`.
