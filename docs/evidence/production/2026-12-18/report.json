@@ -1,0 +1,69 @@
+{
+  "url": "https://naw-store.pages.dev",
+  "when": "2026-12-18T02:43:58.447Z",
+  "runner": "GitHub Actions ubuntu-latest, Playwright Chromium",
+  "passed": 2,
+  "total": 4,
+  "results": [
+    {
+      "viewport": "desktop",
+      "name": "login",
+      "path": "/login",
+      "status": 200,
+      "ok": true,
+      "load_ms": 923,
+      "ttfb": 136,
+      "dcl": 265,
+      "overflow_px": 0,
+      "expect": "Đăng nhập",
+      "expect_found": true,
+      "console_errors": [],
+      "server_errors": [],
+      "screenshot": "desktop-login.png"
+    },
+    {
+      "viewport": "desktop",
+      "name": "login-result",
+      "path": "/login",
+      "status": null,
+      "ok": false,
+      "load_ms": 30089,
+      "overflow_px": 0,
+      "expect": "left the login form",
+      "expect_found": false,
+      "console_errors": [],
+      "server_errors": [],
+      "screenshot": "desktop-login-result.png"
+    },
+    {
+      "viewport": "mobile",
+      "name": "login",
+      "path": "/login",
+      "status": 200,
+      "ok": true,
+      "load_ms": 897,
+      "ttfb": 91,
+      "dcl": 242,
+      "overflow_px": 0,
+      "expect": "Đăng nhập",
+      "expect_found": true,
+      "console_errors": [],
+      "server_errors": [],
+      "screenshot": "mobile-login.png"
+    },
+    {
+      "viewport": "mobile",
+      "name": "login-result",
+      "path": "/login",
+      "status": null,
+      "ok": false,
+      "load_ms": 30054,
+      "overflow_px": 0,
+      "expect": "left the login form",
+      "expect_found": false,
+      "console_errors": [],
+      "server_errors": [],
+      "screenshot": "mobile-login-result.png"
+    }
+  ]
+}
