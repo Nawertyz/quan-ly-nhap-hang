@@ -4,22 +4,22 @@
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
-  body { @apply bg-brand-50 text-slate-800 font-sans antialiased; overflow-x: hidden; }
+  body { @apply bg-stone-50 text-stone-800 font-sans antialiased; overflow-x: hidden; }
   /* font-size >= 16px tránh Safari iOS tự phóng to khi focus ô nhập */
   input, select, textarea { font-size: 16px; }
   @media (min-width: 640px) { input, select, textarea { font-size: 14px; } }
   /* phần tử con của grid không được nới rộng trang (bảng rộng cuộn ngang bên trong vùng bảng) */
   .grid > * { min-width: 0; }
   button, [role='button'], a { -webkit-tap-highlight-color: transparent; }
-  :focus-visible { @apply outline-none ring-2 ring-brand-400 ring-offset-1; }
+  :focus-visible { @apply outline-none ring-2 ring-brand-600 ring-offset-2; }
 }
 
 @layer components {
-  .card { @apply rounded-2xl border border-brand-100 bg-white shadow-card; }
-  .label { @apply mb-1 block text-sm font-medium text-slate-700; }
+  .card { @apply rounded-xl border border-stone-200 bg-white shadow-card; }
+  .label { @apply mb-1 block text-sm font-medium text-stone-700; }
   .field {
-    @apply min-h-[44px] w-full rounded-xl border border-brand-200 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400
-      focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:bg-slate-50 disabled:text-slate-500;
+    @apply min-h-[44px] w-full rounded-lg border border-line-input bg-white px-3 py-2 text-stone-900 placeholder:text-stone-500
+      focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:bg-stone-50 disabled:text-stone-500;
   }
   select.field {
     appearance: none;
@@ -35,17 +35,17 @@
   .field-error { @apply border-red-400 focus:border-red-500 focus:ring-red-100; }
 
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors
       disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-sm { @apply min-h-[40px] px-3; }
   .btn-primary { @apply bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800; }
-  .btn-secondary { @apply border border-brand-200 bg-white text-brand-800 hover:bg-brand-50; }
+  .btn-secondary { @apply border border-stone-300 bg-white text-stone-800 hover:bg-stone-100; }
   .btn-danger { @apply bg-red-600 text-white hover:bg-red-700; }
-  .btn-ghost { @apply text-slate-600 hover:bg-brand-50; }
+  .btn-ghost { @apply text-stone-700 hover:bg-stone-100; }
 
-  .th { @apply whitespace-nowrap px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
-  .td { @apply px-3 py-3 align-middle text-sm text-slate-700; }
+  .th { @apply whitespace-nowrap px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-stone-600; }
+  .td { @apply px-3 py-3 align-middle text-sm text-stone-700; }
 }
 
 @layer utilities {

@@ -1,0 +1,6 @@
+{ "url": "https://naw-store.pages.dev",
+  "pages": [{ "name": "login", "path": "/login", "expect": "Đăng nhập" }],
+  "login": { "path": "/login", "user": "input[type=email]", "pass": "input[type=password]", "submit": "button[type=submit]",
+    "username": "chu@nawstore.demo", "passwordEnv": "DEMO_PASSWORD",
+    "after": [ { "name": "dashboard", "path": "/" }, { "name": "products", "path": "/products" }, { "name": "imports", "path": "/imports" },
+               { "name": "orders", "path": "/orders" }, { "name": "customers", "path": "/customers" }, { "name": "expenses", "path": "/expenses" }, { "name": "reports", "path": "/reports" } ] } }

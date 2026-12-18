@@ -100,11 +100,11 @@ export default function OrderDetailPage() {
   };
 
   const cols: Column<SalesItem>[] = [
-    { key: 'p', header: 'Sản phẩm', cell: (i) => <div><p className="font-medium text-slate-900">{i.product_name_snapshot}</p><p className="text-xs text-slate-500">{i.sku_snapshot}</p></div> },
+    { key: 'p', header: 'Sản phẩm', cell: (i) => <div><p className="font-medium text-stone-900">{i.product_name_snapshot}</p><p className="text-xs text-stone-500">{i.sku_snapshot}</p></div> },
     { key: 'q', header: 'SL', align: 'right', cell: (i) => <span>{formatNumber(i.quantity)}{(i.returned_quantity ?? 0) > 0 && <span className="block text-xs text-amber-600">trả {i.returned_quantity}</span>}</span> },
     { key: 'u', header: 'Đơn giá', align: 'right', cell: (i) => formatVND(i.selling_price_vnd) },
     { key: 't', header: 'Thành tiền', align: 'right', cell: (i) => formatVND((i.quantity - (i.returned_quantity ?? 0)) * i.selling_price_vnd) },
-    { key: 'c', header: 'Giá vốn', align: 'right', cell: (i) => (i.unit_cost_vnd_snapshot == null ? <span className="text-slate-400">Chưa chốt</span> : formatVND(i.unit_cost_vnd_snapshot)), hideOnMobile: true },
+    { key: 'c', header: 'Giá vốn', align: 'right', cell: (i) => (i.unit_cost_vnd_snapshot == null ? <span className="text-stone-500">Chưa chốt</span> : formatVND(i.unit_cost_vnd_snapshot)), hideOnMobile: true },
   ];
 
   return (
@@ -145,9 +145,9 @@ export default function OrderDetailPage() {
               <div className="flex justify-between"><dt>Tiền ship khách trả</dt><dd>{formatVND(f.shippingFeeRevenue)}</dd></div>
               <div className="flex justify-between font-semibold"><dt>Tổng doanh thu</dt><dd>{formatVND(f.totalRevenue)}</dd></div>
               <div className="flex justify-between"><dt>Giá vốn hàng bán</dt><dd>{f.costKnown ? formatVND(f.cogs) : 'Chưa đủ dữ liệu'}</dd></div>
-              <div className="flex justify-between"><dt>Chi phí vận chuyển thực tế</dt><dd>{o.delivery_status === 'cancelled' && !shipped ? <span className="text-slate-500">0 (chưa gửi hàng)</span> : o.actual_shipping_cost_vnd == null ? <span className="text-amber-600">Chưa nhập</span> : formatVND(f.shippingCost)}</dd></div>
+              <div className="flex justify-between"><dt>Chi phí vận chuyển thực tế</dt><dd>{o.delivery_status === 'cancelled' && !shipped ? <span className="text-stone-500">0 (chưa gửi hàng)</span> : o.actual_shipping_cost_vnd == null ? <span className="text-amber-600">Chưa nhập</span> : formatVND(f.shippingCost)}</dd></div>
               {o.delivery_status === 'cancelled' && <div className="flex justify-between"><dt>Cọc giữ lại (khách mất cọc)</dt><dd>{formatVND(f.forfeitedIncome)}</dd></div>}
-              <div className={`flex justify-between border-t border-brand-100 pt-2 text-base font-bold ${f.profit >= 0 ? 'text-emerald-600' : 'text-red-600'}`}><dt>Lợi nhuận đơn</dt><dd>{formatVND(f.profit)}</dd></div>
+              <div className={`flex justify-between border-t border-stone-200 pt-2 text-base font-bold ${f.profit >= 0 ? 'text-emerald-600' : 'text-red-600'}`}><dt>Lợi nhuận đơn</dt><dd>{formatVND(f.profit)}</dd></div>
             </dl>
           </Card>
           <Card title="Vận chuyển & ghi chú"><ShippingForm key={o.version} order={o} onSaved={res.reload} /></Card>
@@ -168,10 +168,10 @@ export default function OrderDetailPage() {
             {o.delivery_status === 'pending' && (
               <label className="flex items-start gap-2">
                 <input type="checkbox" className="mt-1" checked={cancelShipped} onChange={(e) => setCancelShipped(e.target.checked)} />
-                <span>Hàng đã được gửi đi trước khi hủy<span className="block text-xs text-slate-500">Nếu đã gửi, phí ship thực tế (nhập ở mục Vận chuyển) sẽ được tính là chi phí. Chưa gửi thì không trừ ship.</span></span>
+                <span>Hàng đã được gửi đi trước khi hủy<span className="block text-xs text-stone-500">Nếu đã gửi, phí ship thực tế (nhập ở mục Vận chuyển) sẽ được tính là chi phí. Chưa gửi thì không trừ ship.</span></span>
               </label>
             )}
-            {o.delivery_status !== 'pending' && <p className="text-xs text-slate-500">Đơn đã gửi hàng: phí ship thực tế đã phát sinh sẽ được tính là chi phí.</p>}
+            {o.delivery_status !== 'pending' && <p className="text-xs text-stone-500">Đơn đã gửi hàng: phí ship thực tế đã phát sinh sẽ được tính là chi phí.</p>}
             {held > 0 && (
               <fieldset className="space-y-1">
                 <legend className="mb-1 font-medium">Tiền khách đang để ở cửa hàng: {formatVND(held)}</legend>

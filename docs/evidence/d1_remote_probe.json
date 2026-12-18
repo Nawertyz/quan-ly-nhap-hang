@@ -1,0 +1,14 @@
+{
+  "database": "naw-store (096401ad-610a-4eb9-a915-2c73916bbbd8), Cloudflare D1 remote, APAC",
+  "executed_at": "2026-12-16 (UTC+7) via Cloudflare API connector",
+  "schema": { "statements": 89, "tables": 23, "indexes": 25, "triggers": 41, "sha256": "6906f89992f50a9774a97472aced415096ce1b1d9e393ce5727621087ca9656d" },
+  "probes": {
+    "seed_triggers": { "default_categories": 3, "store_changes_seq": 0, "audit_rows_with_actor": 8, "result": "PASS" },
+    "stale_revision_guard": { "batch": "FAILED with CHECK constraint (as designed)", "earlier_insert_rolled_back": true, "stock_unchanged": 5, "_assert_rows_left": 0, "result": "PASS" },
+    "recalc_update_from": { "payment_status": "paid", "result": "PASS" },
+    "refund_over_paid_trigger": { "error_message_prefix": "Số tiền hoà…", "result": "PASS" },
+    "last_owner_trigger": { "error_message_prefix": "Cửa hàng ph…", "result": "PASS" },
+    "json_each_in_list": { "matched": 1, "result": "PASS" },
+    "cleanup": { "rows_left_in_business_tables": 0, "result": "PASS" }
+  }
+}

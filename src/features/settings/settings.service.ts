@@ -1,36 +1,34 @@
-import { supabase, unwrap } from '@/lib/supabase';
+import { del, get, patch, post } from '@/lib/api';
 import type { StoreSettingsValues } from '@/schemas';
 import type { Role } from '@/types';
 
 export async function updateStoreSettings(storeId: string, v: StoreSettingsValues): Promise<void> {
-  const { error } = await supabase.from('stores').update({
+  await patch(`/stores/${storeId}`, {
     name: v.name.trim(),
     default_low_stock_threshold: v.default_low_stock_threshold,
     allow_oversell: v.allow_oversell,
     allow_delete_imports: v.allow_delete_imports,
-  }).eq('id', storeId);
-  if (error) throw error;
+  });
 }
 
 export interface MemberView { user_id: string; role: Role; display_name: string }
 
 export async function listMembers(storeId: string): Promise<MemberView[]> {
-  const members = unwrap<Array<{ user_id: string; role: Role }>>(
-    await supabase.from('store_members').select('user_id, role').eq('store_id', storeId).order('created_at', { ascending: true }),
-  );
-  const profiles = unwrap<Array<{ id: string; display_name: string }>>(
-    await supabase.from('profiles').select('id, display_name').in('id', members.map((m) => m.user_id)),
-  );
-  const names = new Map(profiles.map((p) => [p.id, p.display_name]));
-  return members.map((m) => ({ ...m, display_name: names.get(m.user_id) || 'Chưa đặt tên' }));
+  return get<MemberView[]>(`/stores/${storeId}/members`);
 }
 
-export async function addMember(storeId: string, email: string, role: Role): Promise<void> {
-  const { error } = await supabase.rpc('add_store_member', { p_store: storeId, p_email: email.trim(), p_role: role });
-  if (error) throw error;
+/** Thêm thành viên theo email. Nếu email chưa có tài khoản, cần mật khẩu ban đầu để tạo tài khoản mới. */
+export async function addMember(storeId: string, email: string, role: Role, initial?: { password?: string; displayName?: string }): Promise<void> {
+  await post(`/stores/${storeId}/members`, {
+    email: email.trim(), role, password: initial?.password || undefined, display_name: initial?.displayName?.trim() || undefined,
+  });
 }
 
 export async function removeMember(storeId: string, userId: string): Promise<void> {
-  const { error } = await supabase.rpc('remove_store_member', { p_store: storeId, p_user: userId });
-  if (error) throw error;
+  await del(`/stores/${storeId}/members/${userId}`);
+}
+
+/** Chủ cửa hàng đặt lại mật khẩu cho thành viên quên mật khẩu (các phiên đăng nhập cũ bị đăng xuất). */
+export async function resetMemberPassword(storeId: string, userId: string, password: string): Promise<void> {
+  await post(`/stores/${storeId}/members/${userId}/password`, { password });
 }

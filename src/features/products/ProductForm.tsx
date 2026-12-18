@@ -10,7 +10,7 @@ import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { categoryNameSchema, productSchema, type ProductFormValues } from '@/schemas';
 import { saveProduct } from './products.service';
-import { addCategory, categoryNames, isMissingCategoryTable, listCategories } from './categories.service';
+import { addCategory, categoryNames, listCategories } from './categories.service';
 import type { Product } from '@/types';
 
 const NEW_CATEGORY = '__new__';
@@ -51,7 +51,7 @@ export function ProductForm({ open, product, onClose, onSaved }: Props) {
       // Loại gõ mới: tạo trong danh sách trước (bỏ qua nếu đã có tên trùng), rồi mới lưu sản phẩm
       if (values.category === NEW_CATEGORY) {
         const exists = (cats.data ?? []).some((c) => c.name.trim().toLowerCase() === category.toLowerCase());
-        if (!exists) { try { await addCategory(store.id, category); } catch (e) { if (!isMissingCategoryTable(e) && !(e instanceof Error && e.message.includes('002_product_categories'))) throw e; } }
+        if (!exists) { try { await addCategory(store.id, category); } catch (e) { const code = (e as { code?: string }).code; if (code !== '42501' && code !== '23505') throw e; /* nhân viên không tạo loại mới: sản phẩm vẫn lưu tên loại */ } }
       }
       return saveProduct({ storeId: store.id, values: { ...values, category }, imageFile: file, existing: product });
     }, product ? 'Đã cập nhật sản phẩm' : 'Đã thêm sản phẩm');
@@ -100,12 +100,12 @@ export function ProductForm({ open, product, onClose, onSaved }: Props) {
           <NumberInput label="Ngưỡng cảnh báo tồn thấp" step="1" min={0} value={field.value} onChange={field.onChange} error={errors.low_stock_threshold?.message} />
         )} />
         {product && (
-          <p className="rounded-xl bg-brand-50 px-3 py-2 text-xs text-slate-600 sm:col-span-2">
+          <p className="rounded-xl bg-brand-50 px-3 py-2 text-xs text-stone-600 sm:col-span-2">
             Tồn kho và giá vốn không sửa trực tiếp: tồn kho thay đổi khi nhập kho, giao hàng hoặc điều chỉnh kho; giá vốn tự tính theo các lô nhập.
           </p>
         )}
         <label className="flex min-h-[44px] items-center gap-2 text-sm sm:col-span-2">
-          <input type="checkbox" className="h-5 w-5 rounded border-slate-300 text-brand-600" {...register('is_active')} />
+          <input type="checkbox" className="h-5 w-5 rounded border-stone-300 text-brand-600" {...register('is_active')} />
           Đang kinh doanh
         </label>
       </form>

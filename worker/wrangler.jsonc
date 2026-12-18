@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "naw-store",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Public URL is <project>.pages.dev (Pages project forwarding to this Worker through a service binding).
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "../dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "naw-store",
+      "database_id": "096401ad-610a-4eb9-a915-2c73916bbbd8",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "SESSION_DAYS": "30",
+    "PASSWORD_ITERATIONS": "20000",
+    "ALLOW_LEGACY_BCRYPT": "1"
+  }
+}

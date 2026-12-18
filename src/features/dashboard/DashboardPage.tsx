@@ -62,7 +62,7 @@ export default function DashboardPage() {
 
   return (
     <PageContainer>
-      <div className="mb-5 overflow-hidden rounded-2xl border border-pink-100 shadow-card">
+      <div className="mb-5 overflow-hidden rounded-xl border border-stone-200 shadow-card">
         <Banner className="max-h-48 sm:max-h-56" />
       </div>
       <PageHeader title={`Xin chào${name ? `, ${name}` : ''}!`} subtitle={`Tổng quan ${store.name}`} />
@@ -106,10 +106,10 @@ export default function DashboardPage() {
           <Card title="Chi phí nhập hàng trong kỳ đã chọn" className="mt-4">
             {chartReport ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div><p className="text-xs text-slate-500">Tổng tiền cân (ký gửi)</p><p className="text-lg font-bold tabular-nums">{formatVND(chartReport.summary.consignmentCost)}</p></div>
-                <div><p className="text-xs text-slate-500">Tổng ship kho VN về nhà</p><p className="text-lg font-bold tabular-nums">{formatVND(chartReport.summary.warehouseToHomeCost)}</p></div>
-                <div><p className="text-xs text-slate-500">Cộng hai khoản</p><p className="text-lg font-bold tabular-nums">{formatVND(chartReport.summary.importCost)}</p></div>
-                <p className="text-xs text-slate-500 sm:col-span-3">
+                <div><p className="text-xs text-stone-500">Tổng tiền cân (ký gửi)</p><p className="text-lg font-bold tabular-nums">{formatVND(chartReport.summary.consignmentCost)}</p></div>
+                <div><p className="text-xs text-stone-500">Tổng ship kho VN về nhà</p><p className="text-lg font-bold tabular-nums">{formatVND(chartReport.summary.warehouseToHomeCost)}</p></div>
+                <div><p className="text-xs text-stone-500">Cộng hai khoản</p><p className="text-lg font-bold tabular-nums">{formatVND(chartReport.summary.importCost)}</p></div>
+                <p className="text-xs text-stone-500 sm:col-span-3">
                   Tính theo ngày đặt đơn nhập, không gồm đơn nhập đã hủy.
                   {chartReport.importsWithUnknownFees > 0 && <span className="font-semibold text-amber-700"> Có {chartReport.importsWithUnknownFees} đơn nhập còn thiếu phí (chưa nhập), tổng thực tế có thể cao hơn.</span>}
                 </p>
@@ -123,13 +123,13 @@ export default function DashboardPage() {
             </Card>
             <Card title="Sản phẩm bán chạy (kỳ đã chọn)">
               {!chartReport ? <LoadingState /> : chartReport.topProducts.length === 0 ? (
-                <p className="py-6 text-center text-sm text-slate-500">Chưa có sản phẩm bán ra trong kỳ.</p>
+                <p className="py-6 text-center text-sm text-stone-500">Chưa có sản phẩm bán ra trong kỳ.</p>
               ) : (
                 <ol className="space-y-3">
                   {chartReport.topProducts.map((p, i) => (
                     <li key={p.name} className="flex items-center gap-3">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">{i + 1}</span>
-                      <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{p.name}</p><p className="text-xs text-slate-500">{formatNumber(p.quantity)} đã bán</p></div>
+                      <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{p.name}</p><p className="text-xs text-stone-500">{formatNumber(p.quantity)} đã bán</p></div>
                       <span className="text-sm font-semibold tabular-nums">{formatVND(p.revenue)}</span>
                     </li>
                   ))}

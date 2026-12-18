@@ -5,3 +5,11 @@ dist
 !.env.example
 *.local
 .DS_Store
+
+# Cloudflare / worker
+worker/node_modules
+worker/.wrangler
+.wrangler
+.dev.vars
+*.manifest.json
+naw-d1-import.sql

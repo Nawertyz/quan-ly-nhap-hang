@@ -3,11 +3,10 @@ import { startRealtime } from '@/lib/realtime';
 import type { Profile, Role, Store } from '@/types';
 import { toUserMessage } from '@/lib/errors';
 import { useAuth } from './AuthProvider';
-import { fetchMembership, fetchProfile } from './auth.service';
+import { createFirstStore, fetchMembership, fetchProfile } from './auth.service';
 import { LoadingState, ErrorState } from '@/components/ui/LoadingState';
 import { Logo } from '@/components/shared/Brand';
 import { Button } from '@/components/ui/Button';
-import { supabase } from '@/lib/supabase';
 
 interface StoreContextValue {
   store: Store;
@@ -55,22 +54,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [store, role, profile, load],
   );
 
-  if (loading) return <div className="min-h-dvh bg-brand-50 pt-24"><LoadingState label="Đang tải cửa hàng…" /></div>;
-  if (error) return <div className="min-h-dvh bg-brand-50 pt-24"><ErrorState message={error} onRetry={() => { setLoading(true); void load(); }} /></div>;
+  if (loading) return <div className="min-h-dvh bg-stone-50 pt-24"><LoadingState label="Đang tải cửa hàng…" /></div>;
+  if (error) return <div className="min-h-dvh bg-stone-50 pt-24"><ErrorState message={error} onRetry={() => { setLoading(true); void load(); }} /></div>;
   if (!value) {
     const create = async () => {
       setCreating(true);
-      const { error: e } = await supabase.rpc('create_first_store', { p_name: 'Naw Store' });
+      try {
+        await createFirstStore('Naw Store');
+      } catch (e) {
+        setCreating(false);
+        setCreateError(toUserMessage(e));
+        return;
+      }
       setCreating(false);
-      if (e) { setCreateError(toUserMessage(e)); return; }
       setLoading(true);
       await load();
     };
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-brand-50 px-6 text-center">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-stone-50 px-6 text-center">
         <Logo className="h-24 w-24" />
         <h1 className="text-lg font-bold">Chưa có cửa hàng cho tài khoản này</h1>
-        <p className="max-w-sm text-sm text-slate-600">Nếu đây là lần đầu bạn dùng hệ thống, bấm nút dưới để tạo cửa hàng Naw Store và trở thành chủ cửa hàng. Nếu hệ thống đã có cửa hàng, hãy nhờ chủ cửa hàng cấp quyền cho bạn.</p>
+        <p className="max-w-sm text-sm text-stone-600">Nếu đây là lần đầu bạn dùng hệ thống, bấm nút dưới để tạo cửa hàng Naw Store và trở thành chủ cửa hàng. Nếu hệ thống đã có cửa hàng, hãy nhờ chủ cửa hàng cấp quyền cho bạn.</p>
         {createError && <p role="alert" className="max-w-sm rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{createError}</p>}
         <div className="flex gap-2">
           <Button loading={creating} onClick={() => void create()}>Tạo cửa hàng Naw Store</Button>

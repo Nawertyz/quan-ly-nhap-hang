@@ -1,0 +1,51 @@
+{
+  "pass": 11,
+  "fail": 0,
+  "results": [
+    {
+      "name": "E2E-01 Đăng nhập sai hiển thị thông báo chung",
+      "status": "PASS"
+    },
+    {
+      "name": "E2E-02 Chủ cửa hàng đăng nhập, xem tổng quan",
+      "status": "PASS"
+    },
+    {
+      "name": "E2E-03 Mọi trang hiển thị dữ liệu, không lỗi, không tràn ngang (desktop)",
+      "status": "PASS"
+    },
+    {
+      "name": "E2E-04 Thêm sản phẩm qua form",
+      "status": "PASS"
+    },
+    {
+      "name": "E2E-05 Thêm khách hàng",
+      "status": "PASS"
+    },
+    {
+      "name": "E2E-06 Giao thành công một đơn đang chờ, tồn kho & trạng thái cập nhật",
+      "status": "PASS"
+    },
+    {
+      "name": "E2E-07 Ghi chi phí",
+      "status": "PASS"
+    },
+    {
+      "name": "E2E-08 Báo cáo kỳ hiện tại có doanh thu",
+      "status": "PASS"
+    },
+    {
+      "name": "E2E-09 Đăng xuất thu hồi phiên",
+      "status": "PASS"
+    },
+    {
+      "name": "E2E-10 Nhân viên đăng nhập trên điện thoại; mọi trang không tràn ngang",
+      "status": "PASS"
+    },
+    {
+      "name": "E2E-11 Nhân viên không có quyền chủ (điều chỉnh kho bị máy chủ từ chối)",
+      "status": "PASS"
+    }
+  ],
+  "problems": []
+}

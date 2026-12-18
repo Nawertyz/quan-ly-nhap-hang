@@ -79,12 +79,12 @@ function RecostForm({ order, onSaved }: { order: ImportOrder; onSaved: () => voi
   };
   return (
     <div className="space-y-3">
-      <p className="text-xs text-slate-500">Nhập cân nặng mỗi cái và giá cân/kg của đơn này để giá vốn ban đầu có thêm phí cân. Hàng đã bán giữ nguyên giá vốn cũ; chỉ giá vốn bình quân của hàng còn tồn kho được điều chỉnh.</p>
+      <p className="text-xs text-stone-500">Nhập cân nặng mỗi cái và giá cân/kg của đơn này để giá vốn ban đầu có thêm phí cân. Hàng đã bán giữ nguyên giá vốn cũ; chỉ giá vốn bình quân của hàng còn tồn kho được điều chỉnh.</p>
       <MoneyInput label="Giá cân / 1 kg" value={perKg} onChange={setPerKg} />
       {items.map((i, idx) => (
         <div key={i.id} className="grid grid-cols-2 items-end gap-3">
           <Input label={`${i.product_name_snapshot} — cân/cái (kg)`} inputMode="decimal" placeholder="VD: 1,32" value={weights[i.id] ?? ''} onChange={(e) => setWeights((m) => ({ ...m, [i.id]: e.target.value }))} />
-          <p className="pb-2 text-xs text-slate-600">Giá vốn/cái: {formatVND(i.unit_cost_vnd ?? 0)} → <b className="text-brand-800">{formatVND(next[idx] ?? 0)}</b></p>
+          <p className="pb-2 text-xs text-stone-600">Giá vốn/cái: {formatVND(i.unit_cost_vnd ?? 0)} → <b className="text-brand-800">{formatVND(next[idx] ?? 0)}</b></p>
         </div>
       ))}
       <Button size="sm" loading={busy} disabled={perKg == null} onClick={() => void submit()}>Tính lại giá vốn</Button>
@@ -135,13 +135,13 @@ export default function ImportDetailPage() {
   const cols: Column<ImportItem>[] = [
     { key: 'p', header: 'Sản phẩm', cell: (i) => (
       <div className="flex min-w-[200px] items-center gap-3"><ProductImage path={pmap.get(i.product_id)?.image_url} name={i.product_name_snapshot} className="h-10 w-10" />
-        <div><p className="font-medium text-slate-900">{i.product_name_snapshot}</p><p className="text-xs text-slate-500">{i.sku_snapshot}{i.variant ? ` · ${i.variant}` : ''}</p></div></div>) },
+        <div><p className="font-medium text-stone-900">{i.product_name_snapshot}</p><p className="text-xs text-stone-500">{i.sku_snapshot}{i.variant ? ` · ${i.variant}` : ''}</p></div></div>) },
     { key: 'v', header: 'Thành tiền VND', align: 'right', cell: (i) => formatVND(Math.round(i.quantity * i.unit_price_cny * o.exchange_rate_vnd_per_cny)) },
     { key: 'q', header: 'SL', align: 'right', cell: (i) => formatNumber(i.quantity) },
     { key: 'u', header: 'Giá nhập', align: 'right', cell: (i) => formatCNY(i.unit_price_cny) },
     { key: 'c', header: 'Thành tiền CNY', align: 'right', cell: (i) => formatCNY(i.quantity * i.unit_price_cny) },
     { key: 'w', header: 'Cân/cái', align: 'right', cell: (i) => (i.weight_kg ? `${formatKg(i.weight_kg)} kg` : '—'), hideOnMobile: true },
-    { key: 'cost', header: 'Giá vốn/cái', align: 'right', cell: (i) => (i.unit_cost_vnd == null ? <span className="text-slate-400">Chưa nhập kho</span> : formatVND(i.unit_cost_vnd)) },
+    { key: 'cost', header: 'Giá vốn/cái', align: 'right', cell: (i) => (i.unit_cost_vnd == null ? <span className="text-stone-500">Chưa nhập kho</span> : formatVND(i.unit_cost_vnd)) },
   ];
 
   return (
@@ -173,10 +173,10 @@ export default function ImportDetailPage() {
               {displayKg > 0 && <div className="flex justify-between"><dt>Tổng cân</dt><dd>{formatKg(displayKg)} kg{o.consignment_per_kg_vnd ? ` × ${formatVND(o.consignment_per_kg_vnd)}/kg` : ''}</dd></div>}
               <div className="flex justify-between"><dt>Phí ký gửi</dt><dd>{o.consignment_shipping_vnd == null ? <span className="text-amber-600">Chưa cập nhật</span> : <>{displayKg > 0 && `${formatKg(displayKg)} kg = `}{formatVND(o.consignment_shipping_vnd)}</>}</dd></div>
               <div className="flex justify-between"><dt>Ship kho về nhà</dt><dd>{o.warehouse_to_home_shipping_vnd == null ? <span className="text-amber-600">Chưa cập nhật</span> : formatVND(o.warehouse_to_home_shipping_vnd)}</dd></div>
-              <div className="flex justify-between border-t border-brand-100 pt-2 text-base font-bold text-brand-800"><dt>Tổng chi phí đã biết</dt><dd>{formatVND(t.totalKnownVnd)}</dd></div>
+              <div className="flex justify-between border-t border-stone-200 pt-2 text-base font-bold text-brand-800"><dt>Tổng chi phí đã biết</dt><dd>{formatVND(t.totalKnownVnd)}</dd></div>
             </dl>
             {!t.isComplete && <p className="mt-2 text-xs text-amber-700">Tổng chưa đầy đủ: khoản chưa cập nhật không được coi là miễn phí.</p>}
-            {o.received_at && <p className="mt-2 text-xs text-slate-500">Nhập kho lúc {formatDateTime(o.received_at)}. Giá vốn từng sản phẩm của đơn này đã chốt (gồm ship nội địa chia đều và phí cân); giá vốn tổng của sản phẩm tính bình quân gia quyền.</p>}
+            {o.received_at && <p className="mt-2 text-xs text-stone-500">Nhập kho lúc {formatDateTime(o.received_at)}. Giá vốn từng sản phẩm của đơn này đã chốt (gồm ship nội địa chia đều và phí cân); giá vốn tổng của sản phẩm tính bình quân gia quyền.</p>}
           </Card>
           {canWrite && o.status === 'received' && <Card title="Tính lại giá vốn theo cách mới (có phí cân)"><RecostForm key={o.version} order={o} onSaved={res.reload} /></Card>}
           <Card title="Cập nhật phí sau khi nhận hàng"><FeesForm key={o.version} order={o} onSaved={res.reload} /></Card>

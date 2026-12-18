@@ -8,7 +8,7 @@ const TONE: Record<Tone, string> = {
   orange: 'bg-amber-50 text-amber-700 ring-amber-200',
   red: 'bg-red-50 text-red-700 ring-red-200',
   purple: 'bg-brand-100 text-brand-700 ring-brand-200',
-  gray: 'bg-slate-100 text-slate-600 ring-slate-200',
+  gray: 'bg-stone-100 text-stone-600 ring-stone-200',
   blue: 'bg-sky-50 text-sky-700 ring-sky-200',
 };
 

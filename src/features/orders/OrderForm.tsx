@@ -86,7 +86,7 @@ export function OrderForm({ open, order, onClose, onSaved }: Props) {
               const held = p ? (order?.sales_order_items ?? []).filter((i) => i.product_id === p.id).reduce((a, i) => a + i.quantity, 0) : 0;
               const short = p && (Number(w.items?.[idx]?.quantity) || 0) > p.stock_quantity + held;
               return (
-                <div key={f.id} className="rounded-xl border border-brand-100 p-3">
+                <div key={f.id} className="rounded-xl border border-stone-200 p-3">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
                     <Select label="Sản phẩm" wrapperClassName="col-span-2 sm:col-span-3" error={errors.items?.[idx]?.product_id?.message}
                       {...register(`items.${idx}.product_id`, { onChange: (e) => { const pr = pmap.get(e.target.value); if (pr) setValue(`items.${idx}.selling_price_vnd`, pr.selling_price_vnd); } })}>
@@ -101,7 +101,7 @@ export function OrderForm({ open, order, onClose, onSaved }: Props) {
                     )} />
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-2">
-                    <p className="text-xs text-slate-600">Thành tiền: <b>{formatVND(lines[idx] ? lines[idx].quantity * lines[idx].sellingPriceVnd : 0)}</b></p>
+                    <p className="text-xs text-stone-600">Thành tiền: <b>{formatVND(lines[idx] ? lines[idx].quantity * lines[idx].sellingPriceVnd : 0)}</b></p>
                     {short && <p className="flex items-center gap-1 text-xs text-amber-700"><AlertTriangle className="h-3.5 w-3.5" />Vượt tồn kho hiện tại ({formatNumber(p.stock_quantity + held)})</p>}
                     {fields.length > 1 && <Button variant="ghost" size="sm" aria-label="Xóa dòng" onClick={() => remove(idx)}><Trash2 className="h-4 w-4" /></Button>}
                   </div>
@@ -138,11 +138,11 @@ export function OrderForm({ open, order, onClose, onSaved }: Props) {
           <dl className="space-y-1.5">
             <div className="flex justify-between gap-3"><dt>Tiền hàng</dt><dd>{formatVND(goods)}</dd></div>
             <div className="flex justify-between gap-3"><dt>Phí ship khách trả</dt><dd>{formatVND(fee)}</dd></div>
-            <div className="flex justify-between gap-3 border-t border-brand-100 pt-1.5 font-semibold"><dt>Tổng tiền đơn</dt><dd>{formatVND(total)}</dd></div>
+            <div className="flex justify-between gap-3 border-t border-stone-200 pt-1.5 font-semibold"><dt>Tổng tiền đơn</dt><dd>{formatVND(total)}</dd></div>
             {!order && <div className="flex justify-between gap-3"><dt>Khách cọc</dt><dd>{formatVND(deposit)}</dd></div>}
-            {!order && <div className="flex justify-between gap-3 border-t border-brand-100 pt-2 text-base font-bold text-brand-800"><dt>Còn lại khách phải trả (COD)</dt><dd>{formatVND(Math.max(0, total - deposit))}</dd></div>}
+            {!order && <div className="flex justify-between gap-3 border-t border-stone-200 pt-2 text-base font-bold text-brand-800"><dt>Còn lại khách phải trả (COD)</dt><dd>{formatVND(Math.max(0, total - deposit))}</dd></div>}
           </dl>
-          {order && <p className="mt-2 text-xs text-slate-500">Tiền cọc và các khoản đã thu xem / ghi nhận ở mục Thanh toán của đơn.</p>}
+          {order && <p className="mt-2 text-xs text-stone-500">Tiền cọc và các khoản đã thu xem / ghi nhận ở mục Thanh toán của đơn.</p>}
           {!order && deposit > total && <p className="mt-2 text-amber-700">Tiền cọc lớn hơn tổng đơn: phần dư sẽ hiển thị là số dư cần xử lý.</p>}
         </div>
       </form>

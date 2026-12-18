@@ -77,8 +77,8 @@ export function CategoryManager({ open, categories, counts, onClose, onChanged }
           <Button type="submit" loading={busy && !editId && !deleting}><Plus className="h-4 w-4" />Thêm</Button>
         </form>
 
-        <ul className="mt-4 divide-y divide-brand-100 rounded-xl border border-brand-100">
-          {categories.length === 0 && <li className="p-4 text-center text-sm text-slate-500">Chưa có loại nào. Hãy thêm loại đầu tiên ở trên.</li>}
+        <ul className="mt-4 divide-y divide-stone-200 rounded-xl border border-stone-200">
+          {categories.length === 0 && <li className="p-4 text-center text-sm text-stone-500">Chưa có loại nào. Hãy thêm loại đầu tiên ở trên.</li>}
           {categories.map((c) => {
             const used = counts.get(c.name.trim().toLowerCase()) ?? 0;
             return (
@@ -95,8 +95,8 @@ export function CategoryManager({ open, categories, counts, onClose, onChanged }
                 ) : (
                   <>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-900">{c.name}</p>
-                      <p className="text-xs text-slate-500">{used ? `${used} sản phẩm` : 'Chưa có sản phẩm'}</p>
+                      <p className="truncate text-sm font-medium text-stone-900">{c.name}</p>
+                      <p className="text-xs text-stone-500">{used ? `${used} sản phẩm` : 'Chưa có sản phẩm'}</p>
                     </div>
                     <Button size="sm" variant="ghost" aria-label={`Đổi tên ${c.name}`} onClick={() => { setEditId(c.id); setEditName(c.name); setError(null); }}><Pencil className="h-4 w-4" /></Button>
                     <Button size="sm" variant="ghost" aria-label={`Xóa ${c.name}`} onClick={() => setDeleting(c)}><Trash2 className="h-4 w-4" /></Button>
@@ -106,7 +106,7 @@ export function CategoryManager({ open, categories, counts, onClose, onChanged }
             );
           })}
         </ul>
-        <p className="mt-3 text-xs text-slate-500">Đổi tên một loại sẽ cập nhật luôn các sản phẩm đang thuộc loại đó.</p>
+        <p className="mt-3 text-xs text-stone-500">Đổi tên một loại sẽ cập nhật luôn các sản phẩm đang thuộc loại đó.</p>
       </Modal>
 
       <ConfirmDialog open={!!deleting} title="Xóa loại sản phẩm?" danger confirmLabel="Xóa loại" loading={busy} onConfirm={() => void confirmDelete()} onCancel={() => setDeleting(null)}>

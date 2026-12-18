@@ -1,21 +1,19 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
-const rpc = vi.fn()
-const limit = vi.fn()
+const del = vi.fn()
+const get = vi.fn()
 
-vi.mock('@/lib/supabase', () => ({
-  unwrap: (res: { data: unknown; error: unknown }) => { if (res.error) throw res.error; return res.data },
-  supabase: {
-    rpc: (...a: unknown[]) => rpc(...a),
-    from: () => ({ select: () => ({ eq: () => ({ order: () => ({ limit: (...a: unknown[]) => limit(...a) }) }) }) }),
-  },
+vi.mock('@/lib/api', () => ({
+  del: (...a: unknown[]) => del(...a),
+  get: (...a: unknown[]) => get(...a),
+  post: async () => ({}), patch: async () => ({}), put: async () => ({}),
 }))
 
 import { storeSettingsSchema } from '@/schemas'
 import { deleteImport } from '@/features/imports/imports.service'
 import { fetchMembership } from '@/features/auth/auth.service'
 
-beforeEach(() => { rpc.mockReset(); limit.mockReset() })
+beforeEach(() => { del.mockReset(); get.mockReset() })
 
 describe('công tắc xóa đơn nhập', () => {
   it('schema cài đặt cửa hàng có trường allow_delete_imports (boolean)', () => {
@@ -25,26 +23,21 @@ describe('công tắc xóa đơn nhập', () => {
     expect(missing.success).toBe(false)
   })
 
-  it('deleteImport gọi hàm delete_import_order với đúng id', async () => {
-    rpc.mockResolvedValue({ error: null })
+  it('deleteImport gọi API xóa đơn nhập với đúng id', async () => {
+    del.mockResolvedValue({ ok: true })
     await deleteImport('abc')
-    expect(rpc).toHaveBeenCalledWith('delete_import_order', { p_id: 'abc' })
+    expect(del).toHaveBeenCalledWith('/imports/abc')
   })
 
   it('deleteImport ném lỗi khi database từ chối (công tắc tắt / không đủ tồn)', async () => {
-    rpc.mockResolvedValue({ error: { message: 'Chức năng xóa đơn nhập đang tắt.', code: '23514' } })
+    del.mockRejectedValue(Object.assign(new Error('Chức năng xóa đơn nhập đang tắt.'), { code: '23514' }))
     await expect(deleteImport('abc')).rejects.toMatchObject({ code: '23514' })
   })
 
-  it('chưa chạy migration 005 (thiếu cột) thì công tắc mặc định TẮT, không làm hỏng đăng nhập', async () => {
-    limit.mockResolvedValue({ data: [{ role: 'owner', stores: { id: 's1', name: 'Naw', is_demo: false, costing_method: 'weighted_average', default_low_stock_threshold: 3, allow_oversell: false } }], error: null })
+  it('đọc đúng giá trị công tắc từ API', async () => {
+    get.mockResolvedValue({ role: 'owner', store: { id: 's1', name: 'Naw', is_demo: false, costing_method: 'weighted_average', default_low_stock_threshold: 3, allow_oversell: false, allow_delete_imports: true } })
     const m = await fetchMembership('u1')
-    expect(m?.store.allow_delete_imports).toBe(false)
-  })
-
-  it('đọc đúng giá trị khi công tắc đang bật', async () => {
-    limit.mockResolvedValue({ data: [{ role: 'owner', stores: [{ id: 's1', name: 'Naw', is_demo: false, costing_method: 'weighted_average', default_low_stock_threshold: 3, allow_oversell: false, allow_delete_imports: true }] }], error: null })
-    const m = await fetchMembership('u1')
+    expect(get).toHaveBeenCalledWith('/me/membership')
     expect(m?.store.allow_delete_imports).toBe(true)
   })
 })

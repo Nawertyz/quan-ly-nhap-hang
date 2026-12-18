@@ -1,10 +1,10 @@
-import { fetchAll, supabase, unwrap, PRODUCT_BUCKET } from '@/lib/supabase';
-import { removeImage, uploadImage } from '@/lib/storage';
+import { get, patch, post } from '@/lib/api';
+import { PRODUCT_BUCKET, removeImage, uploadImage } from '@/lib/storage';
 import type { Product, StockMovement } from '@/types';
 import type { ProductFormValues } from '@/schemas';
 
 export async function listProducts(storeId: string): Promise<Product[]> {
-  return fetchAll<Product>(() => supabase.from('products').select('*').eq('store_id', storeId).order('name', { ascending: true }).order('id'));
+  return get<Product[]>(`/stores/${storeId}/products`);
 }
 
 const clean = (v: ProductFormValues) => ({
@@ -29,30 +29,26 @@ export async function saveProduct({ storeId, values, imageFile, existing }: Save
   let newPath: string | null = null;
   if (imageFile) newPath = await uploadImage(PRODUCT_BUCKET, storeId, imageFile);
   try {
-    if (!existing) {
-      const res = await supabase.from('products').insert({ ...clean(values), store_id: storeId, image_url: newPath }).select().single();
-      return unwrap<Product>(res);
-    }
-    const patch = { ...clean(values), ...(newPath ? { image_url: newPath } : {}) };
-    // Khóa lạc quan: chỉ cập nhật nếu version chưa bị thiết bị khác thay đổi
-    const res = await supabase.from('products').update(patch).eq('id', existing.id).eq('version', existing.version).select();
-    const rows = unwrap<Product[]>(res);
-    if (rows.length === 0) throw new Error('VERSION_CONFLICT: sản phẩm đã được cập nhật ở thiết bị khác');
-    if (newPath) await removeImage(PRODUCT_BUCKET, existing.image_url);
-    return rows[0];
+    if (!existing) return await post<Product>(`/stores/${storeId}/products`, { ...clean(values), image_url: newPath });
+    // Khóa lạc quan: máy chủ chỉ cập nhật nếu version chưa bị thiết bị khác thay đổi.
+    // Ảnh cũ được máy chủ xóa khi sản phẩm chuyển sang ảnh mới.
+    return await patch<Product>(`/products/${existing.id}`, { ...clean(values), image_url: newPath ?? existing.image_url, expected_version: existing.version });
   } catch (e) {
     if (newPath) await removeImage(PRODUCT_BUCKET, newPath);
     throw e;
   }
 }
 
+export interface BulkProduct { sku: string; name: string; category: string | null; selling_price_vnd: number; low_stock_threshold: number }
+
+export async function bulkInsertProducts(storeId: string, products: BulkProduct[]): Promise<void> {
+  await post(`/stores/${storeId}/products/bulk`, { products: products.map((p) => ({ ...p, is_active: true })) });
+}
+
 export async function adjustStock(productId: string, delta: number, note: string): Promise<void> {
-  const { error } = await supabase.rpc('adjust_stock', { p_product: productId, p_delta: delta, p_note: note });
-  if (error) throw error;
+  await post(`/products/${productId}/adjust`, { delta, note });
 }
 
 export async function listMovements(productId: string): Promise<StockMovement[]> {
-  const res = await supabase.from('stock_movements').select('id, product_id, movement_type, quantity_delta, stock_after, note, created_at')
-    .eq('product_id', productId).order('created_at', { ascending: false }).limit(100);
-  return unwrap<StockMovement[]>(res);
+  return get<StockMovement[]>(`/products/${productId}/movements`);
 }

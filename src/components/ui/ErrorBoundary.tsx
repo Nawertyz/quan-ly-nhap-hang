@@ -12,7 +12,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     return (
       <div className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center gap-3 px-4 text-center" role="alert">
         <h1 className="text-lg font-bold">Có lỗi xảy ra</h1>
-        <p className="text-sm text-slate-600">Trang gặp sự cố không mong muốn. Dữ liệu đã lưu không bị ảnh hưởng.</p>
+        <p className="text-sm text-stone-600">Trang gặp sự cố không mong muốn. Dữ liệu đã lưu không bị ảnh hưởng.</p>
         <Button onClick={() => { this.setState({ error: null }); window.location.reload(); }}>Tải lại trang</Button>
       </div>
     );

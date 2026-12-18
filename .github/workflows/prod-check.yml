@@ -1,0 +1,39 @@
+name: Production check (real browser)
+# Runs after every deploy and on demand: Chromium visits the public URL (desktop + mobile), logs in with
+# the demo account, records status, load time, console/server errors, overflow and screenshots, then
+# commits the evidence to docs/evidence/production/<date>/.
+on:
+  workflow_run:
+    workflows: ['Deploy to Cloudflare']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: prod-check
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Check production
+        id: run
+        continue-on-error: true
+        env:
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+        run: node qa/prod-check.mjs qa/prod-check.json
+      - name: Commit evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/evidence/production
+          git diff --cached --quiet || git commit -m "evidence: production check $(date -u +%F) [skip ci]"
+          git pull --rebase -q origin "${GITHUB_REF_NAME:-main}" && git push -q origin HEAD:"${GITHUB_REF_NAME:-main}"
+      - name: Result
+        if: steps.run.outcome != 'success'
+        run: exit 1

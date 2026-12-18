@@ -7,7 +7,7 @@ import { LoadingState } from '@/components/ui/LoadingState';
 export function ProtectedRoute() {
   const { user, loading, sessionExpired } = useAuth();
   const location = useLocation();
-  if (loading) return <div className="min-h-dvh bg-brand-50 pt-24"><LoadingState /></div>;
+  if (loading) return <div className="min-h-dvh bg-stone-50 pt-24"><LoadingState /></div>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search, expired: sessionExpired }} />;
   return <StoreProvider><Outlet /></StoreProvider>;
 }

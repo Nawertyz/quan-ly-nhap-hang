@@ -84,7 +84,7 @@ export default function CustomersPage() {
   }, [stats, q]);
 
   const cols: Column<CustomerStats>[] = [
-    { key: 'n', header: 'Khách hàng', cell: (s) => <div><p className="font-medium text-slate-900">{s.customer.name}</p><p className="text-xs text-slate-500">{s.customer.phone ?? 'Chưa có SĐT'}</p></div> },
+    { key: 'n', header: 'Khách hàng', cell: (s) => <div><p className="font-medium text-stone-900">{s.customer.name}</p><p className="text-xs text-stone-500">{s.customer.phone ?? 'Chưa có SĐT'}</p></div> },
     { key: 'a', header: 'Địa chỉ', cell: (s) => s.customer.address ?? '—', hideOnMobile: true },
     { key: 'o', header: 'Số đơn', align: 'right', cell: (s) => formatNumber(s.orders.length), hideOnMobile: true },
     { key: 'b', header: 'Tổng tiền hàng đã mua', align: 'right', cell: (s) => formatVND(s.bought) },
@@ -109,7 +109,7 @@ export default function CustomersPage() {
       <PageHeader title="Khách hàng" subtitle="Tìm theo tên hoặc số điện thoại."
         actions={canWrite ? <Button onClick={() => setEditing('new')}><Plus className="h-4 w-4" />Thêm khách</Button> : undefined} />
       <Card padded={false}>
-        <div className="border-b border-brand-100 p-3"><SearchBox value={q} onChange={(v) => setParams(v ? { q: v } : {}, { replace: true })} placeholder="Tìm theo tên hoặc số điện thoại" /></div>
+        <div className="border-b border-stone-200 p-3"><SearchBox value={q} onChange={(v) => setParams(v ? { q: v } : {}, { replace: true })} placeholder="Tìm theo tên hoặc số điện thoại" /></div>
         <DataTable columns={cols} rows={customers.data ? rows : undefined} rowKey={(s) => s.customer.id} loading={customers.loading} error={customers.error} onRetry={customers.reload}
           onRowClick={(s) => setHistory(s)} emptyTitle={customers.data?.length ? 'Không tìm thấy khách phù hợp' : 'Chưa có khách hàng'} emptyDescription={customers.data?.length ? undefined : 'Khách hàng sẽ được tạo khi bạn thêm ở đây hoặc khi tạo đơn.'} />
       </Card>

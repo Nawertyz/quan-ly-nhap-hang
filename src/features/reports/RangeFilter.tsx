@@ -20,14 +20,14 @@ export function RangeFilter({ onChange, initial = 'month' }: { onChange: (r: Dat
 
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-      <div role="group" aria-label="Kiểu khoảng thời gian" className="inline-flex rounded-xl border border-brand-200 bg-white p-0.5">
+      <div role="group" aria-label="Kiểu khoảng thời gian" className="inline-flex rounded-xl border border-stone-300 bg-white p-0.5">
         {PRESETS.map((p) => (
           <button
             key={p.id}
             type="button"
             aria-pressed={preset === p.id}
             onClick={() => { setPreset(p.id); emit(p.id, anchor, custom); }}
-            className={clsx('min-h-[40px] flex-1 rounded-[10px] px-3 text-sm font-medium', preset === p.id ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-brand-50')}
+            className={clsx('min-h-[40px] flex-1 rounded-[10px] px-3 text-sm font-medium', preset === p.id ? 'bg-brand-600 text-white' : 'text-stone-600 hover:bg-stone-100')}
           >
             {p.label}
           </button>
@@ -45,7 +45,7 @@ export function RangeFilter({ onChange, initial = 'month' }: { onChange: (r: Dat
       {preset === 'custom' && (
         <div className="flex items-center gap-2">
           <input type="date" aria-label="Từ ngày" className="field" value={custom.from} max={custom.to} onChange={(e) => { if (e.target.value) { const c = { ...custom, from: e.target.value }; setCustom(c); emit('custom', anchor, c); } }} />
-          <span className="text-slate-400">–</span>
+          <span className="text-stone-500">–</span>
           <input type="date" aria-label="Đến ngày" className="field" value={custom.to} min={custom.from} onChange={(e) => { if (e.target.value) { const c = { ...custom, to: e.target.value }; setCustom(c); emit('custom', anchor, c); } }} />
         </div>
       )}

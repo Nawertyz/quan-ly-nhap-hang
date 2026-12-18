@@ -26,25 +26,25 @@ type Tone = 'green' | 'red';
 
 function Row({ label, value, strong, tone, hint, indent, onClick }: { label: string; value: string; strong?: boolean; tone?: Tone; hint?: string; indent?: boolean; onClick?: () => void }) {
   return (
-    <div className={`flex items-start justify-between gap-3 py-2 ${strong ? 'font-bold' : ''} ${indent ? 'pl-4' : ''} ${onClick ? 'cursor-pointer hover:bg-brand-50' : ''}`}
+    <div className={`flex items-start justify-between gap-3 py-2 ${strong ? 'font-bold' : ''} ${indent ? 'pl-4' : ''} ${onClick ? 'cursor-pointer hover:bg-stone-100' : ''}`}
       {...(onClick ? { role: 'button', tabIndex: 0, onClick, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } } : {})}>
-      <dt className="min-w-0 text-sm text-slate-700">{label}{hint && <span className="block text-xs font-normal text-slate-500">{hint}</span>}</dt>
+      <dt className="min-w-0 text-sm text-stone-700">{label}{hint && <span className="block text-xs font-normal text-stone-500">{hint}</span>}</dt>
       <dd className={`shrink-0 text-sm tabular-nums ${tone === 'green' ? 'text-emerald-600' : tone === 'red' ? 'text-red-600' : ''}`}>{value}</dd>
     </div>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div className="py-2"><h3 className="pt-1 text-xs font-bold uppercase tracking-wide text-brand-700">{title}</h3><div className="divide-y divide-brand-50">{children}</div></div>;
+  return <div className="py-2"><h3 className="pt-1 text-xs font-bold uppercase tracking-wide text-brand-700">{title}</h3><div className="divide-y divide-stone-100">{children}</div></div>;
 }
 
 function Stat({ label, value, tone, hint, onClick }: { label: string; value: number; tone?: Tone; hint?: string; onClick?: () => void }) {
-  const color = tone === 'green' ? 'text-emerald-600' : tone === 'red' ? 'text-red-600' : 'text-slate-900';
+  const color = tone === 'green' ? 'text-emerald-600' : tone === 'red' ? 'text-red-600' : 'text-stone-900';
   return (
     <div className={`card p-3 ${onClick ? 'cursor-pointer hover:border-brand-300' : ''}`} {...(onClick ? { role: 'button', tabIndex: 0, onClick, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } } : {})}>
-      <p className="text-xs text-slate-500">{label}</p>
+      <p className="text-xs text-stone-500">{label}</p>
       <p className={`mt-0.5 text-lg font-bold tabular-nums ${color}`}>{formatVND(value)}</p>
-      {hint && <p className="mt-0.5 text-[11px] leading-tight text-slate-500">{hint}</p>}
+      {hint && <p className="mt-0.5 text-[11px] leading-tight text-stone-500">{hint}</p>}
     </div>
   );
 }
@@ -155,10 +155,10 @@ export default function ReportsPage() {
                     hint="Lãi gộp + chênh lệch ship + cọc bị mất − chi phí nhập hàng (trừ phần phí cân đã nằm trong giá vốn) − chi phí khác" value={formatVND(s.netProfit)} />
                 </Section>
               </dl>
-              <p className="mt-2 text-xs text-slate-500"><Link to="/expenses" className="font-medium text-brand-700 hover:underline">Quản lý chi phí khác →</Link></p>
+              <p className="mt-2 text-xs text-stone-500"><Link to="/expenses" className="font-medium text-brand-700 hover:underline">Quản lý chi phí khác →</Link></p>
             </Card>
             <Card title="Thu tiền, công nợ, đơn hàng, tồn kho">
-              <dl className="divide-y divide-brand-50">
+              <dl className="divide-y divide-stone-100">
                 <Row label="Tiền đã thu trong kỳ (thu − hoàn)" value={formatVND(r.collected)} tone="green" />
                 <Row label="Tổng tiền thu từ khách (đơn giao thành công)" hint="= tiền cọc + COD = tổng tiền đơn (hàng + ship); đây cũng là cơ sở tính doanh thu" value={formatVND(r.cod.deliveredTotal)} tone="green" />
                 <Row label="Trong đó: tiền cọc khách đưa trước" value={formatVND(r.cod.deliveredTotal - r.cod.deliveredCod)} />
@@ -180,7 +180,7 @@ export default function ReportsPage() {
             </div>
           </Suspense>
           <Card title="Sản phẩm bán chạy">
-            {r.topProducts.length === 0 ? <p className="py-4 text-center text-sm text-slate-500">Chưa có sản phẩm bán ra trong kỳ.</p> : (
+            {r.topProducts.length === 0 ? <p className="py-4 text-center text-sm text-stone-500">Chưa có sản phẩm bán ra trong kỳ.</p> : (
               <ol className="space-y-2 text-sm">{r.topProducts.map((p, i) => <li key={p.name} className="flex justify-between gap-2"><span>{i + 1}. {p.name} ({formatNumber(p.quantity)})</span><b>{formatVND(p.revenue)}</b></li>)}</ol>
             )}
           </Card>

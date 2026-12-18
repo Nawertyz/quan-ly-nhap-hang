@@ -42,13 +42,24 @@ export default function OrdersPage() {
   }, [res.data, q, status, method, pay]);
 
   const cols: Column<SalesOrder>[] = [
-    { key: 'code', header: 'Mã đơn', cell: (o) => <div><p className="font-semibold text-brand-700">{o.order_code}</p><p className="text-xs text-slate-500">{DELIVERY_METHOD_LABEL[o.delivery_method]}</p></div> },
-    { key: 'cust', header: 'Khách hàng', cell: (o) => <div><p className="font-medium">{o.customers?.name ?? '—'}</p><p className="text-xs text-slate-500">{o.customers?.phone ?? ''}</p></div> },
+    { key: 'code', header: 'Mã đơn', cell: (o) => <div><p className="font-semibold text-brand-700">{o.order_code}</p><p className="text-xs text-stone-500">{DELIVERY_METHOD_LABEL[o.delivery_method]}</p></div> },
+    { key: 'cust', header: 'Khách hàng', cell: (o) => (
+      <div>
+        <p className="font-medium">{o.customers?.name ?? '—'}</p>
+        <p className="text-xs text-stone-500">{o.customers?.phone ?? ''}</p>
+        {/* Màn hình hẹp: bảng chỉ còn 2 cột, nên tổng tiền và trạng thái hiện ngay dưới tên khách */}
+        <div className="mt-1 flex flex-wrap items-center gap-1.5 md:hidden">
+          <span className="text-sm font-semibold text-stone-900">{formatVND(orderTotalOf(o))}</span>
+          <DeliveryBadge status={o.delivery_status} />
+          <PaymentBadge status={o.payment_status} />
+        </div>
+      </div>
+    ) },
     { key: 'date', header: 'Ngày', cell: (o) => formatDate(o.order_date), hideOnMobile: true },
-    { key: 'tot', header: 'Tổng đơn', align: 'right', cell: (o) => formatVND(orderTotalOf(o)) },
+    { key: 'tot', header: 'Tổng đơn', align: 'right', cell: (o) => formatVND(orderTotalOf(o)), hideOnMobile: true },
     { key: 'owe', header: 'Còn phải thu', align: 'right', cell: (o) => formatVND(calcPaymentSummary(toOrderInput(o)).outstanding), hideOnMobile: true },
     { key: 'pay', header: 'Thanh toán', cell: (o) => <PaymentBadge status={o.payment_status} />, hideOnMobile: true },
-    { key: 'st', header: 'Trạng thái', cell: (o) => <DeliveryBadge status={o.delivery_status} /> },
+    { key: 'st', header: 'Trạng thái', cell: (o) => <DeliveryBadge status={o.delivery_status} />, hideOnMobile: true },
   ];
 
   return (
@@ -56,9 +67,9 @@ export default function OrdersPage() {
       <PageHeader title="Đơn khách mua" subtitle="Doanh thu chỉ ghi nhận khi đơn giao thành công; tồn kho trừ đúng một lần lúc đó."
         actions={canWrite ? <Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" />Tạo đơn</Button> : undefined} />
       <Card padded={false}>
-        <div className="flex flex-col gap-2 border-b border-brand-100 p-3 lg:flex-row">
+        <div className="flex flex-col gap-2 border-b border-stone-200 p-3 lg:flex-row">
           <SearchBox value={q} onChange={(v) => setParams(v ? { q: v } : {}, { replace: true })} placeholder="Tìm mã đơn, khách, SĐT, sản phẩm" />
-          <div className="grid grid-cols-3 gap-2 lg:w-[34rem]">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:w-[34rem]">
             <Select aria-label="Trạng thái giao hàng" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
               <option value="all">Mọi trạng thái</option><option value="pending">Đã tạo</option><option value="shipping">Đang giao</option><option value="delivered">Thành công</option><option value="cancelled">Đã hủy</option>
             </Select>

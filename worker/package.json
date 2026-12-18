@@ -1,0 +1,30 @@
+{
+  "name": "naw-store-api",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Naw Store – API trên Cloudflare Workers + D1 (thay cho Supabase)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply naw-store --local",
+    "db:migrate:remote": "wrangler d1 migrations apply naw-store --remote",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "hono": "^5.0.3"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.12.0",
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "@vitest/coverage-istanbul": "^4.1.12",
+    "pg": "^8.23.1",
+    "playwright-core": "^1.66.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.174.0"
+  }
+}

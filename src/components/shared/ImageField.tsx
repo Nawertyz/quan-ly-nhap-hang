@@ -43,7 +43,7 @@ export function ImageField({ currentPath, name, file, onFile }: Props) {
             }}
           />
           <Button variant="secondary" size="sm" onClick={() => input.current?.click()}><ImagePlus className="h-4 w-4" />{currentPath || file ? 'Đổi ảnh' : 'Tải ảnh lên'}</Button>
-          <p className="mt-1 text-xs text-slate-500">JPG, PNG hoặc WebP, ảnh lớn sẽ tự được thu nhỏ.</p>
+          <p className="mt-1 text-xs text-stone-500">JPG, PNG hoặc WebP, ảnh lớn sẽ tự được thu nhỏ.</p>
           {error && <p className="mt-1 text-xs text-red-600" role="alert">{error}</p>}
         </div>
       </div>

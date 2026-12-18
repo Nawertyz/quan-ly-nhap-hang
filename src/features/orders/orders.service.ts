@@ -1,23 +1,18 @@
-import { fetchAll, supabase, unwrap } from '@/lib/supabase';
+import { get, patch, post } from '@/lib/api';
 import type { Customer, PaymentKind, PaymentMethod, SalesOrder } from '@/types';
 import type { OrderFormValues } from '@/schemas';
 import { isCarrierMethod } from '@/lib/accounting';
 
-const SELECT = '*, customers(id, name, phone, address), sales_order_items(*), payments(*)';
-
 export async function listOrders(storeId: string): Promise<SalesOrder[]> {
-  return fetchAll<SalesOrder>(() => supabase.from('sales_orders').select(SELECT).eq('store_id', storeId)
-    .order('order_date', { ascending: false }).order('created_at', { ascending: false }).order('id'));
+  return get<SalesOrder[]>(`/stores/${storeId}/orders`);
 }
 
 export async function getOrder(id: string): Promise<SalesOrder> {
-  const res = await supabase.from('sales_orders').select(SELECT).eq('id', id).single();
-  return unwrap<SalesOrder>(res);
+  return get<SalesOrder>(`/orders/${id}`);
 }
 
 export async function saveOrder(storeId: string, v: OrderFormValues, existing?: SalesOrder): Promise<string> {
   const payload = {
-    store_id: storeId,
     id: existing?.id ?? null,
     expected_version: existing?.version ?? null,
     customer_id: v.customer_id || null,
@@ -35,14 +30,12 @@ export async function saveOrder(storeId: string, v: OrderFormValues, existing?: 
     notes: v.notes?.trim() || null,
     items: v.items.map((i) => ({ product_id: i.product_id, quantity: i.quantity, selling_price_vnd: i.selling_price_vnd })),
   };
-  const { data, error } = await supabase.rpc('save_sales_order', { p_payload: payload });
-  if (error) throw error;
-  return data as string;
+  const res = await post<{ id: string }>(`/stores/${storeId}/orders/save`, payload);
+  return res.id;
 }
 
 export async function deliverOrder(id: string): Promise<void> {
-  const { error } = await supabase.rpc('deliver_sales_order', { p_id: id });
-  if (error) throw error;
+  await post(`/orders/${id}/deliver`);
 }
 
 export type DepositAction = 'keep' | 'refund' | null;
@@ -52,42 +45,33 @@ export type DepositAction = 'keep' | 'refund' | null;
  * depositAction: 'keep' = khách mất cọc (giữ lại), 'refund' = hoàn cọc, null = xử lý sau ở phần Thanh toán.
  */
 export async function cancelOrder(id: string, reason: string, opts: { shipped?: boolean; depositAction?: DepositAction } = {}): Promise<void> {
-  const { error } = await supabase.rpc('cancel_sales_order', {
-    p_id: id, p_reason: reason || null, p_shipped: opts.shipped ?? null, p_deposit_action: opts.depositAction ?? null,
-  });
-  if (error) throw error;
+  await post(`/orders/${id}/cancel`, { reason: reason || null, shipped: opts.shipped ?? null, deposit_action: opts.depositAction ?? null });
 }
 
 /** Chỉnh lại "đã gửi hàng" của đơn đã hủy (chọn nhầm lúc hủy). */
 export async function setOrderShipped(id: string, shipped: boolean): Promise<void> {
-  const { error } = await supabase.rpc('set_order_shipped', { p_id: id, p_shipped: shipped });
-  if (error) throw error;
+  await post(`/orders/${id}/shipped`, { shipped });
 }
 
-export async function addPayment(storeId: string, orderId: string, input: { kind: PaymentKind; amount: number; method: PaymentMethod; date: string; note?: string }): Promise<void> {
-  const { error } = await supabase.from('payments').insert({
-    store_id: storeId, sales_order_id: orderId, kind: input.kind, amount_vnd: input.amount,
-    payment_method: input.method, payment_date: input.date, note: input.note?.trim() || null,
+export async function addPayment(_storeId: string, orderId: string, input: { kind: PaymentKind; amount: number; method: PaymentMethod; date: string; note?: string }): Promise<void> {
+  await post(`/orders/${orderId}/payments`, {
+    kind: input.kind, amount_vnd: input.amount, payment_method: input.method, payment_date: input.date, note: input.note?.trim() || null,
   });
-  if (error) throw error;
 }
 
 export async function markShipping(id: string): Promise<void> {
-  const { error } = await supabase.rpc('mark_order_shipping', { p_id: id });
-  if (error) throw error;
+  await post(`/orders/${id}/ship`);
 }
 
 /** Cập nhật thông tin vận chuyển/ghi chú (cả đơn đã giao, vd. nhập phí ship thực tế sau). Có khóa phiên bản. */
-export async function updateShippingInfo(order: SalesOrder, patch: { carrier_name: string | null; tracking_number: string | null; actual_shipping_cost_vnd: number | null; notes: string | null }): Promise<void> {
-  const res = await supabase.from('sales_orders').update(patch).eq('id', order.id).eq('version', order.version).select('id');
-  if (unwrap<unknown[]>(res).length === 0) throw new Error('VERSION_CONFLICT: đơn hàng đã được cập nhật ở thiết bị khác');
+export async function updateShippingInfo(order: SalesOrder, info: { carrier_name: string | null; tracking_number: string | null; actual_shipping_cost_vnd: number | null; notes: string | null }): Promise<void> {
+  await patch(`/orders/${order.id}/shipping-info`, { ...info, expected_version: order.version });
 }
 
 export async function listCustomerChoices(storeId: string): Promise<Customer[]> {
-  return fetchAll<Customer>(() => supabase.from('customers').select('*').eq('store_id', storeId).order('name', { ascending: true }).order('id'));
+  return get<Customer[]>(`/stores/${storeId}/customers`);
 }
 
 export async function returnItems(orderId: string, items: { item_id: string; quantity: number }[], note: string): Promise<void> {
-  const { error } = await supabase.rpc('return_sales_items', { p_order: orderId, p_items: items, p_note: note || null });
-  if (error) throw error;
+  await post(`/orders/${orderId}/returns`, { items, note: note || null });
 }

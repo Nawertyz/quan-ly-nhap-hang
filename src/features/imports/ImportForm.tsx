@@ -128,12 +128,12 @@ export function ImportForm({ open, order, onClose, onSaved }: Props) {
         <div>
           <p className="label">Sản phẩm nhập</p>
           <datalist id="import-products">{(products.data ?? []).filter((p) => p.is_active).map((p) => <option key={p.id} value={p.name}>{p.sku}</option>)}</datalist>
-          <p className="mb-2 text-xs text-slate-500">Gõ tên sản phẩm. Nếu chưa có trong kho, hệ thống tự tạo sản phẩm mới (có thể tải ảnh ngay tại đây). Tồn kho chỉ tăng khi đơn ở trạng thái "Đã nhập kho" (đơn A: 2, đơn tiếp theo: 3 → tồn 5).</p>
+          <p className="mb-2 text-xs text-stone-500">Gõ tên sản phẩm. Nếu chưa có trong kho, hệ thống tự tạo sản phẩm mới (có thể tải ảnh ngay tại đây). Tồn kho chỉ tăng khi đơn ở trạng thái "Đã nhập kho" (đơn A: 2, đơn tiếp theo: 3 → tồn 5).</p>
           <div className="space-y-3">
             {fields.map((f, idx) => {
               const line = totals.lines[idx];
               return (
-                <div key={f.id} className="rounded-xl border border-brand-100 p-3">
+                <div key={f.id} className="rounded-xl border border-stone-200 p-3">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
                     <Input label="Tên sản phẩm" required list="import-products" autoComplete="off" wrapperClassName="col-span-2 sm:col-span-3" placeholder="Gõ tên hoặc chọn từ gợi ý" {...register(`items.${idx}.product_name`)} error={errors.items?.[idx]?.product_name?.message} />
                     <Input label="Phân loại" wrapperClassName="col-span-2 sm:col-span-3" {...register(`items.${idx}.variant`)} placeholder="Màu, size…" />
@@ -150,7 +150,7 @@ export function ImportForm({ open, order, onClose, onSaved }: Props) {
                       )} />
                     </div>
                     <div className="col-span-2 flex items-end justify-between gap-2 sm:col-span-6">
-                      <p className="text-xs text-slate-600">Tiền hàng: {formatCNY(line?.cny ?? 0)} = <b>{formatVND(line?.vnd ?? 0)}</b> · Giá vốn ban đầu/cái (tạm tính): <b className="text-brand-800">{formatVND(unitCosts[idx] ?? 0)}</b></p>
+                      <p className="text-xs text-stone-600">Tiền hàng: {formatCNY(line?.cny ?? 0)} = <b>{formatVND(line?.vnd ?? 0)}</b> · Giá vốn ban đầu/cái (tạm tính): <b className="text-brand-800">{formatVND(unitCosts[idx] ?? 0)}</b></p>
                       {fields.length > 1 && <Button variant="ghost" size="sm" aria-label="Xóa dòng" onClick={() => { setImages((m) => { const n = { ...m }; delete n[f.id]; return n; }); remove(idx); }}><Trash2 className="h-4 w-4" /></Button>}
                     </div>
                   </div>
@@ -173,9 +173,9 @@ export function ImportForm({ open, order, onClose, onSaved }: Props) {
           <Controller control={control} name="warehouse_to_home_shipping_vnd" render={({ field }) => (
             <MoneyInput label="Ship kho VN về nhà" hint="Để trống = chưa cập nhật" value={field.value} onChange={field.onChange} error={errors.warehouse_to_home_shipping_vnd?.message} />
           )} />
-          <div className="space-y-3 rounded-xl border border-brand-100 p-3 sm:col-span-2">
+          <div className="space-y-3 rounded-xl border border-stone-200 p-3 sm:col-span-2">
             <p className="text-sm font-semibold">Phí cân / ký gửi TQ→VN</p>
-            <p className="text-xs text-slate-500">Chỉ cần nhập tổng cân cả đơn. Nếu có nhập cân từng sản phẩm thì phí cân (cân/cái × giá/kg) còn được cộng vào giá vốn ban đầu của sản phẩm đó.</p>
+            <p className="text-xs text-stone-500">Chỉ cần nhập tổng cân cả đơn. Nếu có nhập cân từng sản phẩm thì phí cân (cân/cái × giá/kg) còn được cộng vào giá vốn ban đầu của sản phẩm đó.</p>
             <div className="grid grid-cols-2 gap-3">
               <Controller control={control} name="total_weight_kg" render={({ field }) => (
                 <NumberInput label="Tổng cân của đơn" suffix="kg" step="0.01" min={0} placeholder={itemsKg > 0 ? String(itemsKg) : undefined} hint={itemsKg > 0 ? `Phải bằng tổng cân các sản phẩm (${formatKg(itemsKg)} kg). Để trống = tự lấy số này` : 'Chưa nhập cân từng sản phẩm nên có thể nhập tổng cân tự do'} value={field.value} onChange={(v) => { feeManual.current = false; field.onChange(v); }} error={errors.total_weight_kg?.message} />
@@ -200,7 +200,7 @@ export function ImportForm({ open, order, onClose, onSaved }: Props) {
             {totalKg > 0 && <div className="flex justify-between gap-3"><dt>Tổng cân</dt><dd>{formatKg(totalKg)} kg{perKg ? ` × ${formatVND(perKg)}/kg` : ''}</dd></div>}
             <div className="flex justify-between gap-3"><dt>Phí ký gửi</dt><dd>{watched.consignment_shipping_vnd == null ? <span className="text-amber-700">Chưa cập nhật</span> : <>{totalKg > 0 && `${formatKg(totalKg)} kg = `}{formatVND(watched.consignment_shipping_vnd)}</>}</dd></div>
             <div className="flex justify-between gap-3"><dt>Ship kho về nhà</dt><dd>{watched.warehouse_to_home_shipping_vnd == null ? <span className="text-amber-700">Chưa cập nhật</span> : formatVND(watched.warehouse_to_home_shipping_vnd)}</dd></div>
-            <div className="flex justify-between gap-3 border-t border-brand-100 pt-2 text-base font-bold text-brand-800"><dt>Tổng chi phí đã biết</dt><dd>{formatVND(totals.totalKnownVnd)}</dd></div>
+            <div className="flex justify-between gap-3 border-t border-stone-200 pt-2 text-base font-bold text-brand-800"><dt>Tổng chi phí đã biết</dt><dd>{formatVND(totals.totalKnownVnd)}</dd></div>
           </dl>
           {!totals.isComplete && <p className="mt-2 text-xs text-amber-700">Tổng chưa đầy đủ: khoản chưa cập nhật không được coi là miễn phí.</p>}
         </div>

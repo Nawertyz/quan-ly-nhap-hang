@@ -27,7 +27,7 @@ export function AdjustStockModal({ product, onClose, onDone }: { product: Produc
     <Modal open title={`Điều chỉnh kho – ${product.name}`} onClose={onClose} size="sm"
       footer={<><Button variant="secondary" onClick={onClose} disabled={busy}>Hủy</Button><Button type="submit" form="adjust-form" loading={busy}>Lưu điều chỉnh</Button></>}>
       <form id="adjust-form" onSubmit={(e) => { e.stopPropagation(); void submit(e); }} className="space-y-4" noValidate>
-        <p className="text-sm text-slate-600">Tồn hiện tại: <b>{product.stock_quantity}</b>. Nhập số dương để tăng, số âm để giảm (kiểm kê, hỏng, mất…).</p>
+        <p className="text-sm text-stone-600">Tồn hiện tại: <b>{product.stock_quantity}</b>. Nhập số dương để tăng, số âm để giảm (kiểm kê, hỏng, mất…).</p>
         <Controller control={control} name="delta" render={({ field }) => <NumberInput label="Số lượng điều chỉnh" step="1" value={field.value} onChange={field.onChange} error={errors.delta?.message} />} />
         <Input label="Lý do" {...register('note')} error={errors.note?.message} />
       </form>

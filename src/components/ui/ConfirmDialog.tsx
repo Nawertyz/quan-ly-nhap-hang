@@ -27,7 +27,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel = 'XÃ¡c nháº
         </>
       }
     >
-      <div className="text-sm text-slate-600">{children}</div>
+      <div className="text-sm text-stone-600">{children}</div>
     </Modal>
   );
 }

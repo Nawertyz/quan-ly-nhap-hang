@@ -52,12 +52,12 @@ export function PaymentSection({ order, onChanged }: { order: SalesOrder; onChan
       <dl className="space-y-1.5 p-4 text-sm">
         <div className="flex justify-between gap-3"><dt>Tiền hàng</dt><dd>{formatVND(s.goodsTotal)}</dd></div>
         <div className="flex justify-between gap-3"><dt>Phí ship khách trả</dt><dd>{formatVND(s.shippingFee)}</dd></div>
-        <div className="flex justify-between gap-3 border-t border-brand-100 pt-1.5 font-semibold"><dt>Tổng tiền đơn</dt><dd>{formatVND(s.orderTotal)}</dd></div>
+        <div className="flex justify-between gap-3 border-t border-stone-200 pt-1.5 font-semibold"><dt>Tổng tiền đơn</dt><dd>{formatVND(s.orderTotal)}</dd></div>
         <div className="flex justify-between gap-3"><dt>Khách đã cọc</dt><dd className="text-emerald-600">{formatVND(s.deposit)}</dd></div>
         {s.otherPaid !== 0 && <div className="flex justify-between gap-3"><dt>Đã thu thêm (ngoài cọc)</dt><dd className="text-emerald-600">{formatVND(s.otherPaid)}</dd></div>}
         {(s.refunded > 0 || s.forfeited > 0) && <div className="flex justify-between gap-3"><dt>Đã hoàn / giữ lại</dt><dd>{formatVND(s.refunded)} / {formatVND(s.forfeited)}</dd></div>}
-        <div className="flex justify-between gap-3 border-t border-brand-100 pt-2 text-base font-bold text-amber-700"><dt>{cancelled ? 'Cần hoàn lại khách' : 'Còn lại khách phải trả (COD)'}</dt><dd>{formatVND(cancelled ? s.refundDue : s.outstanding)}</dd></div>
-        <div className="flex justify-between gap-3 text-xs text-slate-500"><dt>Tổng tiền đã thu</dt><dd>{formatVND(s.collected)}</dd></div>
+        <div className="flex justify-between gap-3 border-t border-stone-200 pt-2 text-base font-bold text-amber-700"><dt>{cancelled ? 'Cần hoàn lại khách' : 'Còn lại khách phải trả (COD)'}</dt><dd>{formatVND(cancelled ? s.refundDue : s.outstanding)}</dd></div>
+        <div className="flex justify-between gap-3 text-xs text-stone-500"><dt>Tổng tiền đã thu</dt><dd>{formatVND(s.collected)}</dd></div>
         {s.overpaid > 0 && <div className="flex justify-between gap-3 text-sky-700"><dt>Số dư cần xử lý (thu thừa)</dt><dd className="font-semibold">{formatVND(s.overpaid)}</dd></div>}
       </dl>
       <DataTable columns={cols} rows={order.payments ?? []} rowKey={(p) => p.id} pageSize={20} emptyTitle="Chưa có giao dịch thanh toán" />
@@ -73,7 +73,7 @@ export function PaymentSection({ order, onChanged }: { order: SalesOrder; onChan
           <Select label="Hình thức" {...register('payment_method')}><option value="cash">Tiền mặt</option><option value="transfer">Chuyển khoản</option><option value="other">Khác</option></Select>
           <Input label="Ngày" type="date" {...register('payment_date')} error={errors.payment_date?.message} />
           <Input label="Ghi chú" {...register('note')} />
-          <p className="text-xs text-slate-500">Giao dịch không sửa/xóa được. Nếu nhập sai, ghi nhận một giao dịch hoàn để điều chỉnh.</p>
+          <p className="text-xs text-stone-500">Giao dịch không sửa/xóa được. Nếu nhập sai, ghi nhận một giao dịch hoàn để điều chỉnh.</p>
         </form>
       </Modal>
     </Card>

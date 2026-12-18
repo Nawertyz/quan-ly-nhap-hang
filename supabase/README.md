@@ -1,3 +1,5 @@
+> **HỆ THỐNG CŨ (legacy).** Từ phiên bản 2.0 ứng dụng chạy trên Cloudflare Workers + D1 (`worker/`). Thư mục này giữ lại làm chuẩn đối chiếu (kiểm thử parity) và để rollback cho tới khi chủ cửa hàng đồng ý chuyển đổi chính thức. Không dùng cho triển khai mới.
+
 # Thư mục supabase
 
 - `migrations/001_initial_schema.sql` – chạy một lần trong SQL Editor để tạo toàn bộ cơ sở dữ liệu, RLS, hàm nghiệp vụ, bucket ảnh.

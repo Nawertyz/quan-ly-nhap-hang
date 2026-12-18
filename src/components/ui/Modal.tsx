@@ -48,7 +48,7 @@ export function Modal({ open, title, onClose, children, footer, size = 'md' }: P
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-      <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-stone-900/40" onClick={onClose} aria-hidden />
       <div
         ref={panel}
         role="dialog"
@@ -60,14 +60,14 @@ export function Modal({ open, title, onClose, children, footer, size = 'md' }: P
           size === 'sm' && 'sm:max-w-md', size === 'md' && 'sm:max-w-xl', size === 'lg' && 'sm:max-w-3xl',
         )}
       >
-        <div className="flex items-center justify-between border-b border-brand-100 px-5 py-4">
-          <h2 id={titleId} className="text-base font-bold text-slate-900">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Đóng" className="-mr-2 rounded-lg p-2 text-slate-500 hover:bg-brand-50">
+        <div className="flex items-center justify-between border-b border-stone-200 px-5 py-4">
+          <h2 id={titleId} className="text-base font-bold text-stone-900">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Đóng" className="-mr-2 rounded-lg p-2 text-stone-500 hover:bg-stone-100">
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
-        {footer && <div className="flex flex-col-reverse gap-2 border-t border-brand-100 px-5 py-3 pb-safe sm:flex-row sm:justify-end">{footer}</div>}
+        {footer && <div className="flex flex-col-reverse gap-2 border-t border-stone-200 px-5 py-3 pb-safe sm:flex-row sm:justify-end">{footer}</div>}
       </div>
     </div>,
     document.body,

@@ -1,44 +1,47 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Session, User } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
-import { signOut as doSignOut } from './auth.service';
+import { onSessionExpired } from '@/lib/api';
+import { currentUser, signIn as doSignIn, signOut as doSignOut, type SessionUser } from './auth.service';
 
 interface AuthContextValue {
-  session: Session | null;
-  user: User | null;
+  user: SessionUser | null;
   loading: boolean;
   /** true khi phiên đăng nhập bị hết hạn / bị thu hồi ngoài ý muốn. */
   sessionExpired: boolean;
+  signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/** Phiên đăng nhập nằm trong cookie HttpOnly do máy chủ quản lý; ở đây chỉ giữ thông tin người dùng. */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [sessionExpired, setExpired] = useState(false);
-  const [manualOut, setManualOut] = useState(false);
 
   useEffect(() => {
     let live = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (live) { setSession(data.session); setLoading(false); }
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
-      setSession(next);
-      if (event === 'SIGNED_IN') { setExpired(false); setManualOut(false); }
-      if (event === 'SIGNED_OUT') setExpired(true);
-    });
-    return () => { live = false; sub.subscription.unsubscribe(); };
+    currentUser()
+      .then((u) => { if (live) setUser(u); })
+      .catch(() => { if (live) setUser(null); })
+      .finally(() => { if (live) setLoading(false); });
+    const off = onSessionExpired(() => { setUser(null); setExpired(true); });
+    return () => { live = false; off(); };
   }, []);
 
-  const signOut = useCallback(async () => { setManualOut(true); await doSignOut(); }, []);
+  const signIn = useCallback(async (email: string, password: string) => {
+    const u = await doSignIn(email, password);
+    setExpired(false);
+    setUser(u);
+  }, []);
 
-  const value = useMemo<AuthContextValue>(
-    () => ({ session, user: session?.user ?? null, loading, sessionExpired: sessionExpired && !manualOut, signOut }),
-    [session, loading, sessionExpired, manualOut, signOut],
-  );
+  const signOut = useCallback(async () => {
+    await doSignOut();
+    setExpired(false);
+    setUser(null);
+  }, []);
+
+  const value = useMemo<AuthContextValue>(() => ({ user, loading, sessionExpired, signIn, signOut }), [user, loading, sessionExpired, signIn, signOut]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

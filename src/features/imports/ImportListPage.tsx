@@ -53,14 +53,14 @@ export default function ImportListPage() {
     { key: 'code', header: 'Mã đơn', cell: (o) => <span className="font-semibold text-brand-700">{o.import_code}</span> },
     { key: 'kg', header: 'Số cân', align: 'right', cell: (o) => {
       const kg = calcDisplayWeightKg((o.import_order_items ?? []).map((i) => ({ quantity: i.quantity, unitPriceCny: i.unit_price_cny, weightKg: i.weight_kg ?? 0 })), o.consignment_shipping_vnd, o.consignment_per_kg_vnd, o.total_weight_kg);
-      return kg > 0 ? `${formatKg(kg)} kg` : <span className="text-slate-400">—</span>;
+      return kg > 0 ? `${formatKg(kg)} kg` : <span className="text-stone-500">—</span>;
     } },
     { key: 'tot', header: 'Tổng chi phí đã biết', align: 'right', cell: (o) => {
       const t = totalsOf(o);
       return <span>{formatVND(t.totalKnownVnd)}{!t.isComplete && <Badge tone="orange">Thiếu phí</Badge>}</span>;
     } },
     { key: 'date', header: 'Ngày đặt', cell: (o) => formatDate(o.ordered_at) },
-    { key: 'rec', header: 'Ngày nhập kho', cell: (o) => (o.received_at ? formatDate(o.received_at) : <span className="text-slate-400">Chưa nhập</span>), hideOnMobile: true },
+    { key: 'rec', header: 'Ngày nhập kho', cell: (o) => (o.received_at ? formatDate(o.received_at) : <span className="text-stone-500">Chưa nhập</span>), hideOnMobile: true },
     { key: 'sup', header: 'Nhà cung cấp', cell: (o) => o.supplier_name ?? '—', hideOnMobile: true },
     { key: 'rate', header: 'Tỷ giá', align: 'right', cell: (o) => formatNumber(o.exchange_rate_vnd_per_cny), hideOnMobile: true },
     { key: 'cny', header: 'Tiền hàng', align: 'right', cell: (o) => formatCNY(totalsOf(o).goodsCny), hideOnMobile: true },
@@ -72,7 +72,7 @@ export default function ImportListPage() {
       <PageHeader title="Nhập hàng từ Trung Quốc" subtitle="Mỗi đơn có tỷ giá riêng. Phí chưa biết được đánh dấu, không tính là miễn phí."
         actions={canWrite ? <Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" />Tạo đơn nhập</Button> : undefined} />
       <Card padded={false}>
-        <div className="flex flex-col gap-2 border-b border-brand-100 p-3 md:flex-row">
+        <div className="flex flex-col gap-2 border-b border-stone-200 p-3 md:flex-row">
           <SearchBox value={q} onChange={(v) => setParams(v ? { q: v } : {}, { replace: true })} placeholder="Tìm mã đơn, nhà cung cấp, sản phẩm" />
           <Select aria-label="Trạng thái" className="md:w-48" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
             <option value="all">Mọi trạng thái</option><option value="ordered">Đã đặt</option><option value="shipping">Đang giao</option><option value="received">Đã nhập kho</option><option value="cancelled">Đã hủy</option>

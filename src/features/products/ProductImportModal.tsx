@@ -3,7 +3,7 @@ import { Download, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useAction } from '@/hooks/useAction';
-import { supabase } from '@/lib/supabase';
+import { bulkInsertProducts } from './products.service';
 import { downloadProductTemplate, parseProductRows, readProductFile, type ParseResult } from './productImport';
 
 export function ProductImportModal({ storeId, existingSkus, defaultThreshold = 5, open, onClose, onDone }: { storeId: string; existingSkus: string[]; defaultThreshold?: number; open: boolean; onClose: () => void; onDone: () => void }) {
@@ -28,8 +28,7 @@ export function ProductImportModal({ storeId, existingSkus, defaultThreshold = 5
     if (!result?.products.length) return;
     setBusy(true);
     const r = await run(async () => {
-      const { error } = await supabase.from('products').insert(result.products.map((p) => ({ ...p, store_id: storeId, is_active: true })));
-      if (error) throw error;
+      await bulkInsertProducts(storeId, result.products);
     }, `Đã thêm ${result.products.length} sản phẩm`);
     setBusy(false);
     if (r.ok) { setResult(null); onDone(); }
@@ -42,7 +41,7 @@ export function ProductImportModal({ storeId, existingSkus, defaultThreshold = 5
         <Button loading={busy} disabled={!result?.products.length} onClick={() => void save()}>Thêm {result?.products.length ?? 0} sản phẩm</Button>
       </>}>
       <div className="space-y-3 text-sm">
-        <p className="text-slate-600">Cột bắt buộc: SKU, Tên sản phẩm, Giá bán (VND). Cột tùy chọn: Nhóm, Ngưỡng cảnh báo tồn. Tồn kho bắt đầu từ 0; hãy tạo phiếu nhập hàng để có tồn và giá vốn.</p>
+        <p className="text-stone-600">Cột bắt buộc: SKU, Tên sản phẩm, Giá bán (VND). Cột tùy chọn: Nhóm, Ngưỡng cảnh báo tồn. Tồn kho bắt đầu từ 0; hãy tạo phiếu nhập hàng để có tồn và giá vốn.</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="sm" onClick={() => void downloadProductTemplate()}><Download className="h-4 w-4" />Tải file mẫu</Button>
           <Button size="sm" onClick={() => input.current?.click()}><Upload className="h-4 w-4" />Chọn file Excel</Button>

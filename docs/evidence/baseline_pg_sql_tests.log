@@ -1,0 +1,35 @@
+== supabase/tests/10_business_and_rls.sql
+psql:supabase/tests/10_business_and_rls.sql:70: NOTICE:  OK  không nhập kho trùng lần 2
+psql:supabase/tests/10_business_and_rls.sql:70: NOTICE:  OK  4. cập nhật phí ký gửi sau khi nhận hàng
+psql:supabase/tests/10_business_and_rls.sql:70: NOTICE:  OK  khóa tỷ giá sau khi nhập kho
+psql:supabase/tests/10_business_and_rls.sql:111: ERROR:  FAIL: 6. tạo đơn chưa giao: chưa trừ tồn
+== supabase/tests/11_edit_flows.sql
+psql:supabase/tests/11_edit_flows.sql:83: NOTICE:  OK  người ngoài cửa hàng không xem được ảnh đại diện
+psql:supabase/tests/11_edit_flows.sql:87: NOTICE:  OK  không ghi đè ảnh đại diện của người khác
+psql:supabase/tests/11_edit_flows.sql:93: NOTICE:  OK  create_first_store bị từ chối khi đã có cửa hàng
+ALL EDIT-FLOW TESTS PASSED
+== supabase/tests/12_returns_members.sql
+psql:supabase/tests/12_returns_members.sql:33: NOTICE:  OK  hoàn tiền xong => paid
+psql:supabase/tests/12_returns_members.sql:33: NOTICE:  OK  không trả quá số lượng đã mua
+psql:supabase/tests/12_returns_members.sql:33: NOTICE:  OK  đơn chưa giao không trả hàng được
+psql:supabase/tests/12_returns_members.sql:39: ERROR:  Không tìm thấy đơn hàng.
+== supabase/tests/13_attacks.sql
+psql:supabase/tests/13_attacks.sql:41: NOTICE:  OK  chưa đăng nhập không tạo đơn
+psql:supabase/tests/13_attacks.sql:71: NOTICE:  OK  staff không sửa thẳng tồn kho
+psql:supabase/tests/13_attacks.sql:71: NOTICE:  OK  staff không sửa thẳng giá vốn
+psql:supabase/tests/13_attacks.sql:71: ERROR:  SECURITY FAIL: staff không tự đổi trạng thái giao hàng
+== supabase/tests/14_closed_orders_import_status.sql
+psql:supabase/tests/14_closed_orders_import_status.sql:79: NOTICE:  OK  giao vượt tồn: tồn về 0, không âm
+psql:supabase/tests/14_closed_orders_import_status.sql:79: NOTICE:  OK  hủy đơn vượt tồn chỉ hoàn phần đã trừ (không tăng ảo +2)
+psql:supabase/tests/14_closed_orders_import_status.sql:79: NOTICE:  OK  trả hàng đơn vượt tồn chỉ hoàn phần đã trừ
+psql:supabase/tests/14_closed_orders_import_status.sql:81: NOTICE:  ALL CLOSED-ORDER / IMPORT-STATUS TESTS PASSED
+== supabase/tests/15_delete_import_order.sql
+psql:supabase/tests/15_delete_import_order.sql:117: NOTICE:  OK  tắt công tắc lại: owner không xóa được
+psql:supabase/tests/15_delete_import_order.sql:123: NOTICE:  OK  chưa đăng nhập không xóa được
+psql:supabase/tests/15_delete_import_order.sql:123: NOTICE:  OK  không xóa thẳng bằng DELETE qua API
+psql:supabase/tests/15_delete_import_order.sql:123: NOTICE:  ALL DELETE-IMPORT TESTS PASSED
+== supabase/tests/16_shipped_cancel_deposit.sql
+psql:supabase/tests/16_shipped_cancel_deposit.sql:74: NOTICE:  OK  không sửa trực tiếp shipped_at
+psql:supabase/tests/16_shipped_cancel_deposit.sql:74: NOTICE:  OK  không chỉnh cờ gửi của đơn chưa hủy
+psql:supabase/tests/16_shipped_cancel_deposit.sql:74: NOTICE:  OK  từ chối cách xử lý cọc không hợp lệ
+psql:supabase/tests/16_shipped_cancel_deposit.sql:74: NOTICE:  OK  không hủy đơn đã hủy

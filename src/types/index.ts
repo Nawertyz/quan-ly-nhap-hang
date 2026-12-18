@@ -1,4 +1,4 @@
-/** Kiểu dữ liệu khớp với schema trong supabase/migrations/001_initial_schema.sql */
+/** Kiểu dữ liệu API (khớp schema D1 trong worker/migrations, cùng tên trường với schema PostgreSQL cũ). */
 
 export type Role = 'owner' | 'staff' | 'viewer';
 export type DeliveryMethod = 'self' | 'ghn' | 'ghtk' | 'shopee_express' | 'other' | 'pickup';

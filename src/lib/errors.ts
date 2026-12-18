@@ -1,4 +1,4 @@
-/** Chuyển lỗi kỹ thuật (Supabase/Postgres/mạng) thành thông báo tiếng Việt cho người dùng. */
+/** Chuyển lỗi kỹ thuật (API/mạng) thành thông báo tiếng Việt cho người dùng. Mã lỗi giữ quy ước PostgreSQL. */
 export class AppError extends Error {
   readonly code?: string
   readonly retryable: boolean

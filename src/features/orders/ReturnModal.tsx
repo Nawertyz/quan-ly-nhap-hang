@@ -34,12 +34,12 @@ export function ReturnModal({ order, open, onClose, onDone }: { order: SalesOrde
         <Button loading={busy} disabled={picked.length === 0 || invalid} onClick={() => void submit()}>Xác nhận trả hàng</Button>
       </>}>
       <div className="space-y-3">
-        <p className="text-sm text-slate-600">Nhập số lượng khách trả lại. Hàng được cộng lại vào kho theo giá vốn lúc bán, tiền hàng của đơn giảm tương ứng. Nếu khách đã trả dư, hệ thống hiện khoản cần hoàn; bạn ghi giao dịch hoàn tiền ở phần Thanh toán.</p>
+        <p className="text-sm text-stone-600">Nhập số lượng khách trả lại. Hàng được cộng lại vào kho theo giá vốn lúc bán, tiền hàng của đơn giảm tương ứng. Nếu khách đã trả dư, hệ thống hiện khoản cần hoàn; bạn ghi giao dịch hoàn tiền ở phần Thanh toán.</p>
         {lines.map(({ item, left, q }) => (
-          <div key={item.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-2">
+          <div key={item.id} className="flex items-center justify-between gap-3 rounded-lg border border-stone-200 p-2">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{item.product_name_snapshot}</p>
-              <p className="text-xs text-slate-500">Còn có thể trả: {left} · {formatVND(item.selling_price_vnd)}/cái</p>
+              <p className="text-xs text-stone-500">Còn có thể trả: {left} · {formatVND(item.selling_price_vnd)}/cái</p>
             </div>
             <input type="number" inputMode="numeric" min={0} max={left} disabled={left === 0} aria-label={`Số lượng trả ${item.product_name_snapshot}`}
               className="field w-20 text-right" value={q || ''} placeholder="0"

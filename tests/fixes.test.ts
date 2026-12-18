@@ -1,43 +1,54 @@
 import { describe, expect, it } from 'vitest'
-import { fetchAll } from '@/lib/supabase'
+import { api, ApiRequestError, onSessionExpired, qs } from '@/lib/api'
+import { toAppError } from '@/lib/errors'
 import { prepareImage, MAX_IMAGE_BYTES } from '@/lib/storage'
 import { parseProductRows } from '@/features/products/productImport'
 
 const H = ['SKU', 'Tên sản phẩm', 'Nhóm', 'Giá bán (VND)', 'Ngưỡng cảnh báo tồn']
 
-/** Giả lập truy vấn Supabase: mỗi lượt chỉ trả tối đa `cap` dòng. */
-function fakeTable(total: number, calls: Array<[number, number]>) {
-  const rows = Array.from({ length: total }, (_, i) => ({ id: i }))
-  return () => ({
-    range: async (from: number, to: number) => {
-      calls.push([from, to])
-      return { data: rows.slice(from, Math.min(to + 1, from + 1000)), error: null }
-    },
-  })
+const mockFetch = (status: number, body: unknown) => {
+  const calls: Array<[string, RequestInit]> = []
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    calls.push([url, init])
+    return new Response(body === undefined ? '' : JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+  }) as typeof fetch
+  return calls
 }
 
-describe('fetchAll (trần 1000 dòng của Supabase)', () => {
-  it('lấy đủ dữ liệu khi vượt 1000 dòng', async () => {
-    const calls: Array<[number, number]> = []
-    const out = await fetchAll<{ id: number }>(fakeTable(2500, calls))
-    expect(out).toHaveLength(2500)
-    expect(new Set(out.map((r) => r.id)).size).toBe(2500)
-    expect(calls).toEqual([[0, 999], [1000, 1999], [2000, 2999]])
+describe('API client (thay cho supabase-js)', () => {
+  it('gửi header chống CSRF, JSON và cookie cùng nguồn', async () => {
+    const calls = mockFetch(200, { id: 'x' })
+    expect(await api('POST', '/stores/s/customers', { name: 'A' })).toEqual({ id: 'x' })
+    const [url, init] = calls[0]
+    expect(url).toBe('/api/stores/s/customers')
+    expect((init.headers as Record<string, string>)['X-Naw-Client']).toBe('1')
+    expect(init.credentials).toBe('same-origin')
+    expect(init.body).toBe('{"name":"A"}')
   })
-  it('đúng 1000 dòng thì gọi thêm một lượt để chắc chắn đã hết', async () => {
-    const calls: Array<[number, number]> = []
-    expect(await fetchAll(fakeTable(1000, calls))).toHaveLength(1000)
-    expect(calls).toHaveLength(2)
+  it('giữ mã lỗi kiểu PostgreSQL để giao diện hiển thị đúng thông báo', async () => {
+    mockFetch(409, { code: '23514', message: 'Chỉ sửa được đơn chưa giao.' })
+    const e = await api('POST', '/x').catch((x) => x)
+    expect(e).toBeInstanceOf(ApiRequestError)
+    expect(toAppError(e).message).toBe('Chỉ sửa được đơn chưa giao.')
+    mockFetch(409, { code: '40001', message: 'VERSION_CONFLICT: đơn hàng đã được cập nhật ở thiết bị khác' })
+    expect(toAppError(await api('POST', '/x').catch((x) => x)).code).toBe('40001')
   })
-  it('ít dòng chỉ gọi một lượt; không có dòng nào trả mảng rỗng', async () => {
-    const calls: Array<[number, number]> = []
-    expect(await fetchAll(fakeTable(3, calls))).toHaveLength(3)
-    expect(calls).toHaveLength(1)
-    expect(await fetchAll(fakeTable(0, []))).toEqual([])
+  it('báo phiên hết hạn khi máy chủ trả 401 (trừ khi đang đăng nhập)', async () => {
+    let expired = 0
+    const off = onSessionExpired(() => { expired++ })
+    mockFetch(401, { code: '28000', message: 'Phiên đăng nhập đã hết hạn.' })
+    await api('GET', '/stores/s/products').catch(() => undefined)
+    await api('POST', '/auth/login', {}).catch(() => undefined)
+    off()
+    expect(expired).toBe(1)
   })
-  it('ném lỗi của Supabase thay vì trả dữ liệu thiếu', async () => {
-    const bad = () => ({ range: async () => ({ data: null, error: { message: 'boom' } }) })
-    await expect(fetchAll(bad)).rejects.toMatchObject({ message: 'boom' })
+  it('lỗi máy chủ không có JSON vẫn có thông báo tiếng Việt', async () => {
+    globalThis.fetch = (async () => new Response('oops', { status: 502 })) as typeof fetch
+    await expect(api('GET', '/x')).rejects.toMatchObject({ message: 'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.' })
+  })
+  it('tạo query string bỏ qua giá trị rỗng', () => {
+    expect(qs({ from: '2026-01-01', to: undefined })).toBe('?from=2026-01-01')
+    expect(qs({})).toBe('')
   })
 })
 

@@ -1,18 +1,22 @@
-import { supabase } from './supabase';
+import { api } from './api';
+
+export const PRODUCT_BUCKET = 'product-images';
+export const AVATAR_BUCKET = 'avatars';
 
 export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
-export const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // khớp file_size_limit của bucket Supabase (2MB)
+/** Giới hạn của máy chủ: ảnh lưu trong Cloudflare D1, mỗi ảnh tối đa ~1,9 MB. */
+export const MAX_IMAGE_BYTES = 1_900_000;
 
 export function validateImage(file: File, maxBytes = MAX_IMAGE_BYTES): string | null {
   if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type)) return 'Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.';
-  if (file.size > maxBytes) return `Ảnh quá lớn (tối đa ${Math.round(maxBytes / 1024 / 1024)}MB).`;
+  if (file.size > maxBytes) return `Ảnh quá lớn (tối đa ${(maxBytes / 1_000_000).toFixed(1).replace('.', ',')}MB).`;
   return null;
 }
 
 /**
- * Ảnh chụp từ điện thoại thường 3–8MB nhưng bucket chỉ nhận tối đa 2MB. Ảnh quá lớn được thu nhỏ (cạnh dài ≤ 1600px)
- * và nén lại thành JPEG trước khi tải lên. Ảnh đã nhỏ hơn giới hạn được giữ nguyên. Nếu trình duyệt không hỗ trợ
- * thu nhỏ hoặc không nén đủ nhỏ, trả lại file gốc để validateImage báo lỗi rõ ràng.
+ * Ảnh chụp từ điện thoại thường 3–8MB. Ảnh quá lớn được thu nhỏ (cạnh dài ≤ 1600px) và nén lại thành JPEG
+ * trước khi tải lên. Ảnh đã nhỏ hơn giới hạn được giữ nguyên. Nếu trình duyệt không hỗ trợ thu nhỏ hoặc
+ * không nén đủ nhỏ, trả lại file gốc để validateImage báo lỗi rõ ràng.
  */
 export async function prepareImage(file: File, maxBytes = MAX_IMAGE_BYTES): Promise<File> {
   if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type) || file.size <= maxBytes) return file;
@@ -47,28 +51,27 @@ const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', '
 /** Tên file an toàn: không dùng tên gốc của người dùng (tránh ký tự lạ / path traversal). */
 export const safeFileName = (file: File): string => `${crypto.randomUUID()}.${EXT[file.type] ?? 'bin'}`;
 
+/** Tải ảnh lên kho ảnh riêng tư; máy chủ tự đặt tên file và kiểm tra định dạng thật của ảnh. */
 export async function uploadImage(bucket: string, folder: string, file: File, maxBytes?: number): Promise<string> {
   const problem = validateImage(file, maxBytes);
   if (problem) throw new Error(problem);
-  const path = `${folder}/${safeFileName(file)}`;
-  const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type, upsert: false });
-  if (error) throw new Error(error.message);
-  return path;
+  const form = new FormData();
+  form.set('scope', folder);
+  form.set('file', file, safeFileName(file));
+  const res = await api<{ path: string }>('POST', `/files/${bucket}`, form);
+  return res.path;
 }
 
 export async function removeImage(bucket: string, path: string | null): Promise<void> {
   if (!path) return;
-  await supabase.storage.from(bucket).remove([path]);
+  try { await api('DELETE', `/files/${bucket}/${path}`); } catch { /* ảnh không còn hoặc không có quyền xóa: bỏ qua */ }
 }
 
-const cache = new Map<string, { url: string; expires: number }>();
+/** Ảnh được phục vụ qua API cùng nguồn, cookie phiên đăng nhập xác thực quyền xem. */
+export function imageUrl(bucket: string, path: string | null | undefined): string | null {
+  return path ? `/api/files/${bucket}/${path}` : null;
+}
 
 export async function signedUrl(bucket: string, path: string): Promise<string | null> {
-  const key = `${bucket}/${path}`;
-  const hit = cache.get(key);
-  if (hit && hit.expires > Date.now()) return hit.url;
-  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 3600);
-  if (error || !data) return null;
-  cache.set(key, { url: data.signedUrl, expires: Date.now() + 55 * 60 * 1000 });
-  return data.signedUrl;
+  return imageUrl(bucket, path);
 }

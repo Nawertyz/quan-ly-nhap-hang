@@ -15,10 +15,9 @@ import { changePassword, resetAvatar, updateAvatar, updateDisplayName } from '@/
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { useSignedUrl } from '@/hooks/useSignedUrl';
-import { AVATAR_BUCKET } from '@/lib/supabase';
-import { prepareImage, validateImage } from '@/lib/storage';
+import { AVATAR_BUCKET, prepareImage, validateImage } from '@/lib/storage';
 import { displayNameSchema, passwordSchema, storeSettingsSchema, type DisplayNameValues, type PasswordFormValues, type StoreSettingsValues } from '@/schemas';
-import { addMember, listMembers, removeMember, updateStoreSettings } from './settings.service';
+import { addMember, listMembers, removeMember, resetMemberPassword, updateStoreSettings } from './settings.service';
 import { buildWorkbook, downloadWorkbook } from '@/features/reports/excel';
 import { buildReport } from '@/features/reports/buildReport';
 import { fetchPeriodData } from '@/features/reports/reports.service';
@@ -50,8 +49,8 @@ function ProfileCard() {
   };
   const pick = async (picked: File | undefined) => {
     if (!picked || !user) return;
-    const file = await prepareImage(picked, 2 * 1024 * 1024);
-    const problem = validateImage(file, 2 * 1024 * 1024);
+    const file = await prepareImage(picked);
+    const problem = validateImage(file);
     setFileError(problem);
     if (problem) return;
     const r = await run(() => updateAvatar(user.id, file, profile?.avatar_url ?? null), 'Đã cập nhật ảnh đại diện');
@@ -64,7 +63,7 @@ function ProfileCard() {
           {url ? <img src={url} alt="Ảnh đại diện" className="h-24 w-24 rounded-full object-cover" /> : <Logo className="h-24 w-24" />}
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Chọn ảnh đại diện" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
           <Button size="sm" variant="secondary" onClick={() => fileRef.current?.click()}><Camera className="h-4 w-4" />Đổi ảnh</Button>
-          {profile?.avatar_url && <button type="button" className="text-xs text-slate-500 underline" onClick={() => void resetToDefaultAvatar()}>Dùng logo mặc định</button>}
+          {profile?.avatar_url && <button type="button" className="text-xs text-stone-500 underline" onClick={() => void resetToDefaultAvatar()}>Dùng logo mặc định</button>}
           {fileError && <p className="text-xs text-red-600" role="alert">{fileError}</p>}
         </div>
         <form onSubmit={(e) => void saveName(e)} className="min-w-0 flex-1 space-y-3" noValidate>
@@ -124,20 +123,20 @@ function StoreCard() {
         )} />
         <Input label="Phương pháp tính giá vốn" value="Bình quân gia quyền theo lô nhập" disabled readOnly hint="Giá vốn mỗi lô giữ theo tỷ giá riêng; giá vốn sản phẩm là bình quân gia quyền." />
         <label className="flex min-h-[44px] items-center gap-2 text-sm">
-          <input type="checkbox" className="h-5 w-5 rounded border-slate-300 text-brand-600" disabled={!isOwner} {...register('allow_oversell')} />
+          <input type="checkbox" className="h-5 w-5 rounded border-stone-300 text-brand-600" disabled={!isOwner} {...register('allow_oversell')} />
           Cho phép giao hàng vượt tồn kho
         </label>
-        <div className="rounded-xl border border-slate-200 p-3">
+        <div className="rounded-xl border border-stone-200 p-3">
           <label className="flex min-h-[44px] items-center gap-2 text-sm font-medium">
-            <input type="checkbox" className="h-5 w-5 rounded border-slate-300 text-brand-600" disabled={!isOwner} {...register('allow_delete_imports')} />
+            <input type="checkbox" className="h-5 w-5 rounded border-stone-300 text-brand-600" disabled={!isOwner} {...register('allow_delete_imports')} />
             Cho phép xóa đơn nhập
           </label>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-stone-500">
             Khi bật, chủ cửa hàng thấy nút “Xóa đơn” trong trang chi tiết đơn nhập. Xóa đơn đã nhập kho sẽ trừ lại tồn kho và tính lại giá vốn;
             nếu hàng đã bán bớt thì hệ thống từ chối. Nội dung đơn bị xóa vẫn được lưu trong nhật ký thao tác. Nên để tắt khi không cần.
           </p>
         </div>
-        {isOwner ? <Button type="submit" size="sm" loading={busy}>Lưu cài đặt</Button> : <p className="text-xs text-slate-500">Chỉ chủ cửa hàng (owner) được đổi cài đặt cửa hàng.</p>}
+        {isOwner ? <Button type="submit" size="sm" loading={busy}>Lưu cài đặt</Button> : <p className="text-xs text-stone-500">Chỉ chủ cửa hàng (owner) được đổi cài đặt cửa hàng.</p>}
       </form>
     </Card>
   );
@@ -150,15 +149,19 @@ function MembersCard() {
   const res = useResource(() => listMembers(store.id), [store.id], false);
   const [email, setEmail] = useState('');
   const [newRole, setNewRole] = useState<Role>('staff');
+  const [initialPassword, setInitialPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [resetFor, setResetFor] = useState<string | null>(null);
+  const [resetPassword, setResetPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
 
   const add = async () => {
     if (!email.trim()) return;
     setBusy(true);
-    const r = await run(() => addMember(store.id, email, newRole), 'Đã thêm thành viên');
+    const r = await run(() => addMember(store.id, email, newRole, { password: initialPassword, displayName }), 'Đã thêm thành viên');
     setBusy(false);
-    if (r.ok) { setEmail(''); res.reload(); }
+    if (r.ok) { setEmail(''); setInitialPassword(''); setDisplayName(''); res.reload(); }
   };
   const remove = async (userId: string) => {
     setRemoving(userId);
@@ -167,26 +170,43 @@ function MembersCard() {
     if (r.ok) res.reload();
   };
 
+  const doReset = async (userId: string) => {
+    if (!resetPassword) return;
+    setBusy(true);
+    const r = await run(() => resetMemberPassword(store.id, userId, resetPassword), 'Đã đặt lại mật khẩu. Thành viên dùng mật khẩu mới để đăng nhập.');
+    setBusy(false);
+    if (r.ok) { setResetFor(null); setResetPassword(''); }
+  };
+
   return (
     <Card title="Thành viên & quyền" padded={false}>
-      <ul className="divide-y divide-brand-50">
+      <ul className="divide-y divide-stone-100">
         {(res.data ?? []).map((m) => (
-          <li key={m.user_id} className="flex items-center justify-between gap-2 px-4 py-3 text-sm">
+          <li key={m.user_id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
             <span className="truncate">{m.display_name}</span>
             <span className="flex items-center gap-2">
               <Badge tone={m.role === 'owner' ? 'purple' : 'gray'}>{ROLE_LABEL[m.role]}</Badge>
+              {isOwner && m.user_id !== user?.id && m.role !== 'owner' && <Button variant="ghost" size="sm" onClick={() => { setResetFor(resetFor === m.user_id ? null : m.user_id); setResetPassword(''); }} aria-label={`Đặt lại mật khẩu cho ${m.display_name}`}>Đặt lại MK</Button>}
               {isOwner && m.user_id !== user?.id && <Button variant="ghost" size="sm" loading={removing === m.user_id} onClick={() => void remove(m.user_id)} aria-label={`Gỡ ${m.display_name}`}>Gỡ</Button>}
             </span>
+            {resetFor === m.user_id && (
+              <div className="mt-2 flex w-full items-end gap-2">
+                <Input label="Mật khẩu mới cho thành viên" type="password" autoComplete="new-password" value={resetPassword} onChange={(e) => setResetPassword(e.target.value)} hint="Tối thiểu 8 ký tự, có chữ và số." />
+                <Button size="sm" loading={busy} disabled={!resetPassword} onClick={() => void doReset(m.user_id)}>Lưu</Button>
+              </div>
+            )}
           </li>
         ))}
-        {res.loading && !res.data && <li className="px-4 py-3 text-sm text-slate-500">Đang tải…</li>}
+        {res.loading && !res.data && <li className="px-4 py-3 text-sm text-stone-500">Đang tải…</li>}
         {res.error && <li className="px-4 py-3 text-sm text-red-600">{res.error}</li>}
       </ul>
       {isOwner && (
-        <div className="space-y-2 border-t border-brand-100 px-4 py-3">
+        <div className="space-y-2 border-t border-stone-200 px-4 py-3">
           <p className="text-sm font-semibold">Thêm thành viên</p>
-          <p className="text-xs text-slate-500">Tạo user trước trong Supabase (Authentication → Users), rồi nhập đúng email đó ở đây để cấp quyền.</p>
+          <p className="text-xs text-stone-500">Nhập email của người cần cấp quyền. Nếu email chưa có tài khoản, nhập thêm tên và mật khẩu ban đầu để tạo tài khoản; người đó tự đổi mật khẩu sau khi đăng nhập.</p>
           <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input label="Tên hiển thị (khi tạo tài khoản mới)" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+          <Input label="Mật khẩu ban đầu (khi tạo tài khoản mới)" type="password" autoComplete="new-password" value={initialPassword} onChange={(e) => setInitialPassword(e.target.value)} hint="Bỏ trống nếu email đã có tài khoản." />
           <Select label="Quyền" value={newRole} onChange={(e) => setNewRole(e.target.value as Role)}>
             <option value="staff">Nhân viên (xem và nhập liệu)</option>
             <option value="viewer">Chỉ xem</option>
@@ -195,7 +215,7 @@ function MembersCard() {
           <Button size="sm" loading={busy} disabled={!email.trim()} onClick={() => void add()}>Thêm</Button>
         </div>
       )}
-      <p className="border-t border-brand-100 px-4 py-3 text-xs text-slate-500">Bạn đang có quyền: <b>{ROLE_LABEL[role]}</b>. Không ai tự nâng quyền cho mình được.</p>
+      <p className="border-t border-stone-200 px-4 py-3 text-xs text-stone-500">Bạn đang có quyền: <b>{ROLE_LABEL[role]}</b>. Không ai tự nâng quyền cho mình được.</p>
     </Card>
   );
 }
@@ -216,7 +236,7 @@ function BackupCard() {
   };
   return (
     <Card title="Xuất toàn bộ dữ liệu ra Excel" className="lg:col-span-2">
-      <p className="mb-3 text-sm text-slate-700">Một file .xlsx gồm: Tổng quan, Đơn bán, Chi tiết hàng bán, Đơn nhập, Tồn kho, Công nợ, Chi phí khác, Khách hàng. Nên xuất định kỳ để lưu ngoài hệ thống.</p>
+      <p className="mb-3 text-sm text-stone-700">Một file .xlsx gồm: Tổng quan, Đơn bán, Chi tiết hàng bán, Đơn nhập, Tồn kho, Công nợ, Chi phí khác, Khách hàng. Nên xuất định kỳ để lưu ngoài hệ thống.</p>
       <Button variant="secondary" size="sm" loading={busy} onClick={() => void exportAll()}>Xuất toàn bộ (Excel)</Button>
     </Card>
   );

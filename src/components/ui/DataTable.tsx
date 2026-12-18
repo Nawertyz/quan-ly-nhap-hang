@@ -45,7 +45,7 @@ export function DataTable<T>({ columns, rows, rowKey, loading, error, onRetry, o
       {/* Bảng rộng cuộn ngang bên trong vùng bảng, không làm tràn cả trang */}
       <div className="overflow-x-auto overscroll-x-contain">
         <table className="w-full min-w-[640px] border-collapse">
-          <thead className="border-b border-brand-100 bg-brand-50/60">
+          <thead className="border-b border-stone-200 bg-stone-50">
             <tr>
               {columns.map((c) => (
                 <th key={c.key} scope="col" className={clsx('th', c.align === 'right' && 'text-right', c.align === 'center' && 'text-center', c.hideOnMobile && 'hidden md:table-cell')}>
@@ -54,14 +54,14 @@ export function DataTable<T>({ columns, rows, rowKey, loading, error, onRetry, o
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-brand-50">
+          <tbody className="divide-y divide-stone-100">
             {slice.map((row) => (
               <tr
                 key={rowKey(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 onKeyDown={onRowClick ? (e) => { if (e.key === 'Enter') onRowClick(row); } : undefined}
                 tabIndex={onRowClick ? 0 : undefined}
-                className={clsx(onRowClick && 'cursor-pointer hover:bg-brand-50/60 focus-visible:bg-brand-50')}
+                className={clsx(onRowClick && 'cursor-pointer hover:bg-stone-50 focus-visible:bg-stone-100')}
               >
                 {columns.map((c) => (
                   <td key={c.key} className={clsx('td', c.align === 'right' && 'text-right tabular-nums', c.align === 'center' && 'text-center', c.hideOnMobile && 'hidden md:table-cell', c.className)}>
@@ -74,7 +74,7 @@ export function DataTable<T>({ columns, rows, rowKey, loading, error, onRetry, o
         </table>
       </div>
       {pages > 1 && (
-        <div className="flex items-center justify-between border-t border-brand-100 px-3 py-2 text-sm text-slate-600">
+        <div className="flex items-center justify-between border-t border-stone-200 px-3 py-2 text-sm text-stone-600">
           <span>{(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} / {total}</span>
           <div className="flex items-center gap-1">
             <button type="button" className="btn btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} aria-label="Trang trước"><ChevronLeft className="h-4 w-4" /></button>

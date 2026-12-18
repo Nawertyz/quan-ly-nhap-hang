@@ -15,7 +15,7 @@ function Group({ title, items, tone }: { title: string; items: AttentionItem[]; 
             <span className="shrink-0 tabular-nums">{formatVND(amount)}</span>
           </li>
         ))}
-        {items.length > 5 && <li className="text-xs text-slate-500">và {items.length - 5} đơn khác…</li>}
+        {items.length > 5 && <li className="text-xs text-stone-500">và {items.length - 5} đơn khác…</li>}
       </ul>
     </div>
   );
@@ -25,11 +25,11 @@ export function AttentionCard({ debt, refund, stale }: { debt: AttentionItem[]; 
   const total = debt.length + refund.length + stale.length;
   return (
     <Card title="Cần chú ý">
-      {total === 0 ? <p className="py-2 text-sm text-slate-500">Không có đơn nào cần xử lý. 🎉</p> : (
+      {total === 0 ? <p className="py-2 text-sm text-stone-500">Không có đơn nào cần xử lý. 🎉</p> : (
         <div className="space-y-4">
           <Group title="Khách còn nợ" items={debt} tone="text-red-600" />
           <Group title="Cần hoàn tiền cho khách" items={refund} tone="text-amber-700" />
-          <Group title="Đơn chưa giao quá 7 ngày" items={stale} tone="text-slate-700" />
+          <Group title="Đơn chưa giao quá 7 ngày" items={stale} tone="text-stone-700" />
         </div>
       )}
     </Card>

@@ -14,17 +14,17 @@ export function ImportCostModal({ open, onClose, rows, rangeLabel }: { open: boo
   const totalHome = rows.reduce((a, r) => a + (r.warehouseToHomeVnd ?? 0), 0);
   return (
     <Modal open={open} onClose={onClose} title="Chi phí nhập hàng theo mã vận đơn" size="lg">
-      <p className="mb-3 text-xs text-slate-500">Các đơn nhập đặt trong {rangeLabel} (không gồm đơn đã hủy). Số tiền khớp với phần Chi phí nhập hàng của báo cáo.</p>
-      {rows.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">Không có đơn nhập trong kỳ.</p> : (
+      <p className="mb-3 text-xs text-stone-500">Các đơn nhập đặt trong {rangeLabel} (không gồm đơn đã hủy). Số tiền khớp với phần Chi phí nhập hàng của báo cáo.</p>
+      {rows.length === 0 ? <p className="py-6 text-center text-sm text-stone-500">Không có đơn nhập trong kỳ.</p> : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-sm">
             <thead>
-              <tr className="border-b border-brand-100 text-left text-xs uppercase text-slate-500">
+              <tr className="border-b border-stone-200 text-left text-xs uppercase text-stone-500">
                 <th className="py-2 pr-3">Mã vận đơn</th><th className="py-2 pr-3">Ngày đặt</th><th className="py-2 pr-3">Số cân</th>
                 <th className="py-2 pr-3">Tiền cân</th><th className="py-2 pr-3">Ship về VN</th><th className="py-2">Tổng</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-brand-50">
+            <tbody className="divide-y divide-stone-100">
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td className="py-2 pr-3 font-semibold"><Link to={`/imports/${r.id}`} className="text-brand-700 hover:underline">{r.code}</Link>{r.status !== 'received' && <Badge tone="gray">{r.status === 'shipping' ? 'Đang giao' : 'Đã đặt'}</Badge>}</td>
@@ -37,7 +37,7 @@ export function ImportCostModal({ open, onClose, rows, rangeLabel }: { open: boo
               ))}
             </tbody>
             <tfoot>
-              <tr className="border-t-2 border-brand-100 font-bold">
+              <tr className="border-t-2 border-stone-200 font-bold">
                 <td className="py-2 pr-3" colSpan={2}>Tổng ({rows.length} đơn)</td>
                 <td className="py-2 pr-3 tabular-nums">{formatKg(totalKg)} kg</td>
                 <td className="py-2 pr-3 tabular-nums">{formatVND(totalFee)}</td>

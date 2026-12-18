@@ -8,7 +8,7 @@ import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 
 export function AppLayout() {
   return (
-    <div className="min-h-dvh bg-brand-50">
+    <div className="min-h-dvh bg-stone-50">
       <Sidebar />
       <div className="flex min-h-dvh min-w-0 flex-col lg:pl-64">
         <Header />

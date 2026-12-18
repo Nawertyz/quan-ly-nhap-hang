@@ -52,13 +52,18 @@ export default function ProductsPage() {
   const cols: Column<Product>[] = [
     { key: 'p', header: 'Sản phẩm', cell: (p) => (
       <div className="flex min-w-[200px] items-center gap-3"><ProductImage path={p.image_url} name={p.name} className="h-11 w-11" />
-        <div className="min-w-0"><p className="truncate font-medium text-slate-900">{p.name}</p><p className="text-xs text-slate-500">{p.sku}</p></div></div>) },
+        <div className="min-w-0"><p className="truncate font-medium text-stone-900">{p.name}</p><p className="text-xs text-stone-500">{p.sku}</p>
+          {/* Màn hình hẹp: tồn kho và giá bán hiện ngay dưới tên (các cột tương ứng được ẩn) */}
+          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-stone-700 md:hidden">
+            <span>Tồn <strong className="text-stone-900">{formatNumber(p.stock_quantity)}</strong></span><span aria-hidden>·</span><span>{formatVND(p.selling_price_vnd)}</span>
+            {p.stock_quantity === 0 ? <Badge tone="red">Hết</Badge> : p.stock_quantity <= p.low_stock_threshold ? <Badge tone="orange">Sắp hết</Badge> : null}
+          </p></div></div>) },
     { key: 'c', header: 'Loại', cell: (p) => p.category ?? '—', hideOnMobile: true },
     { key: 'ref', header: 'Giá nhập TK', align: 'right', cell: (p) => formatCNY(p.reference_price_cny), hideOnMobile: true },
-    { key: 'cost', header: 'Giá vốn (bình quân)', align: 'right', cell: (p) => (p.avg_cost_vnd ? formatVND(p.avg_cost_vnd) : <span className="text-slate-400">Chưa nhập</span>) },
-    { key: 'price', header: 'Giá bán', align: 'right', cell: (p) => formatVND(p.selling_price_vnd) },
+    { key: 'cost', header: 'Giá vốn (bình quân)', align: 'right', cell: (p) => (p.avg_cost_vnd ? formatVND(p.avg_cost_vnd) : <span className="text-stone-500">Chưa nhập</span>), hideOnMobile: true },
+    { key: 'price', header: 'Giá bán', align: 'right', cell: (p) => formatVND(p.selling_price_vnd), hideOnMobile: true },
     { key: 'stock', header: 'Tồn kho', align: 'right', cell: (p) => (
-      <span className="inline-flex items-center gap-2">{formatNumber(p.stock_quantity)}{p.stock_quantity === 0 ? <Badge tone="red">Hết</Badge> : p.stock_quantity <= p.low_stock_threshold ? <Badge tone="orange">Sắp hết</Badge> : null}</span>) },
+      <span className="inline-flex items-center gap-2">{formatNumber(p.stock_quantity)}{p.stock_quantity === 0 ? <Badge tone="red">Hết</Badge> : p.stock_quantity <= p.low_stock_threshold ? <Badge tone="orange">Sắp hết</Badge> : null}</span>), hideOnMobile: true },
     { key: 'st', header: 'Trạng thái', cell: (p) => <Badge tone={p.is_active ? 'green' : 'gray'}>{p.is_active ? 'Đang bán' : 'Ngừng bán'}</Badge>, hideOnMobile: true },
     { key: 'act', header: '', align: 'right', cell: (p) => (
       <div className="flex justify-end gap-1">
@@ -72,17 +77,17 @@ export default function ProductsPage() {
     <PageContainer>
       <PageHeader title="Sản phẩm & tồn kho" subtitle="Giá vốn tổng là bình quân gia quyền theo lô nhập; chọn “Theo đơn nhập” để xem sản phẩm và giá vốn ban đầu của từng đơn."
         actions={canWrite ? <>{isOwner && <Button variant="secondary" onClick={() => setManagingCategories(true)}><Tags className="h-4 w-4" />Loại sản phẩm</Button>}<Button variant="secondary" onClick={() => setImporting(true)}><FileSpreadsheet className="h-4 w-4" />Nhập từ Excel</Button><Button onClick={() => setEditing('new')}><Plus className="h-4 w-4" />Thêm sản phẩm</Button></> : undefined} />
-      <div className="mb-3 inline-flex rounded-xl border border-brand-100 bg-white p-1" role="tablist" aria-label="Cách hiển thị sản phẩm">
+      <div className="mb-3 inline-flex rounded-xl border border-stone-200 bg-white p-1" role="tablist" aria-label="Cách hiển thị sản phẩm">
         <button type="button" role="tab" aria-selected={view === 'total'} onClick={() => setView('total')}
-          className={`rounded-lg px-3 py-1.5 text-sm font-medium ${view === 'total' ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-brand-50'}`}>Tổng sản phẩm</button>
+          className={`rounded-lg px-3 py-1.5 text-sm font-medium ${view === 'total' ? 'bg-brand-600 text-white' : 'text-stone-600 hover:bg-stone-100'}`}>Tổng sản phẩm</button>
         <button type="button" role="tab" aria-selected={view === 'byImport'} onClick={() => setView('byImport')}
-          className={`rounded-lg px-3 py-1.5 text-sm font-medium ${view === 'byImport' ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-brand-50'}`}>Theo đơn nhập</button>
+          className={`rounded-lg px-3 py-1.5 text-sm font-medium ${view === 'byImport' ? 'bg-brand-600 text-white' : 'text-stone-600 hover:bg-stone-100'}`}>Theo đơn nhập</button>
       </div>
       {view === 'byImport' && <ImportProductsView products={res.data ?? []} />}
       {view === 'total' && <Card padded={false}>
-        <div className="flex flex-col gap-2 border-b border-brand-100 p-3 md:flex-row">
+        <div className="flex flex-col gap-2 border-b border-stone-200 p-3 md:flex-row">
           <SearchBox value={q} onChange={(v) => setParams(v ? { q: v } : {}, { replace: true })} placeholder="Tìm theo tên hoặc mã SKU" />
-          <div className="grid grid-cols-3 gap-2 md:w-[28rem]">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 md:w-[28rem]">
             <Select aria-label="Loại sản phẩm" value={category} onChange={(e) => setCategory(e.target.value)}><option value="">Mọi loại</option>{categories.map((c) => <option key={c}>{c}</option>)}</Select>
             <Select aria-label="Tồn kho" value={stock} onChange={(e) => setStock(e.target.value as typeof stock)}><option value="all">Mọi tồn kho</option><option value="low">Sắp hết</option><option value="out">Hết hàng</option></Select>
             <Select aria-label="Trạng thái" value={active} onChange={(e) => setActive(e.target.value as typeof active)}><option value="on">Đang bán</option><option value="off">Ngừng bán</option><option value="all">Tất cả</option></Select>

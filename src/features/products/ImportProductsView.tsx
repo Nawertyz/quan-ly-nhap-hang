@@ -25,7 +25,7 @@ export function ImportProductsView({ products }: { products: Product[] }) {
   const cols: Column<ImportProductRow>[] = [
     { key: 'p', header: 'Sản phẩm', cell: (r) => (
       <div className="flex min-w-[200px] items-center gap-3"><ProductImage path={imageOf.get(r.productId) ?? null} name={r.name} className="h-10 w-10" />
-        <div className="min-w-0"><p className="truncate font-medium text-slate-900">{r.name}</p><p className="text-xs text-slate-500">{r.sku}{r.variant ? ` · ${r.variant}` : ''}</p></div></div>) },
+        <div className="min-w-0"><p className="truncate font-medium text-stone-900">{r.name}</p><p className="text-xs text-stone-500">{r.sku}{r.variant ? ` · ${r.variant}` : ''}</p></div></div>) },
     { key: 'q', header: 'SL theo đơn', align: 'right', cell: (r) => formatNumber(r.quantity) },
     { key: 'w', header: 'Cân/cái', align: 'right', cell: (r) => (r.weightKg ? `${formatKg(r.weightKg)} kg` : '—'), hideOnMobile: true },
     { key: 'c', header: 'Giá vốn ban đầu/cái', align: 'right', cell: (r) => (
@@ -43,7 +43,7 @@ export function ImportProductsView({ products }: { products: Product[] }) {
       </Card>
 
       {!code.trim() && <Card><EmptyState title="Nhập mã vận đơn để xem" description="Gõ mã vận đơn / mã đơn nhập ở trên, hoặc chuyển sang Tổng sản phẩm để xem toàn bộ kho." /></Card>}
-      {code.trim() && res.loading && !res.data && <Card><p className="text-sm text-slate-500">Đang tải đơn nhập…</p></Card>}
+      {code.trim() && res.loading && !res.data && <Card><p className="text-sm text-stone-500">Đang tải đơn nhập…</p></Card>}
       {code.trim() && res.error && !res.data && <Card><p className="text-sm text-red-600" role="alert">{res.error}</p></Card>}
       {code.trim() && res.data && matches.length === 0 && <Card><EmptyState title="Không tìm thấy đơn nhập" description={`Không có đơn nhập nào có mã "${code.trim()}".`} /></Card>}
 
@@ -51,9 +51,9 @@ export function ImportProductsView({ products }: { products: Product[] }) {
         const g = buildImportProductRows(o);
         return (
           <Card key={o.id} padded={false} title={`Đơn ${o.import_code}`}
-            action={<span className="flex items-center gap-2 text-xs text-slate-500"><ImportBadge status={o.status} />{formatDate(o.ordered_at)}<Link to={`/imports/${o.id}`} className="text-brand-700 hover:underline">Chi tiết đơn</Link></span>}>
+            action={<span className="flex items-center gap-2 text-xs text-stone-500"><ImportBadge status={o.status} />{formatDate(o.ordered_at)}<Link to={`/imports/${o.id}`} className="text-brand-700 hover:underline">Chi tiết đơn</Link></span>}>
             <DataTable columns={cols} rows={g.rows} rowKey={(r) => r.key} pageSize={20} emptyTitle="Đơn nhập chưa có sản phẩm" />
-            <p className="border-t border-brand-100 p-3 text-sm">Tổng SL: <b>{formatNumber(g.totalQuantity)}</b> · Tổng giá vốn ban đầu: <b>{formatVND(g.totalCostVnd)}</b></p>
+            <p className="border-t border-stone-200 p-3 text-sm">Tổng SL: <b>{formatNumber(g.totalQuantity)}</b> · Tổng giá vốn ban đầu: <b>{formatVND(g.totalCostVnd)}</b></p>
           </Card>
         );
       })}

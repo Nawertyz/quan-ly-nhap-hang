@@ -13,7 +13,7 @@ export function FieldShell({ label, error, hint, required, className, htmlFor, c
         </label>
       )}
       {children}
-      {hint && !error && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && !error && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
       {error && <p className="mt-1 text-xs text-red-600" role="alert">{error}</p>}
     </div>
   );
@@ -97,7 +97,7 @@ export function MoneyInput({ label, error, hint, required, wrapperClassName, val
           onFocus={(e) => e.target.select()}
           onBlur={onBlur}
         />
-        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-400">{unit}</span>
+        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-stone-500">{unit}</span>
       </div>
     </FieldShell>
   );
@@ -149,7 +149,7 @@ export function NumberInput({ label, error, hint, required, wrapperClassName, va
           onFocus={(e) => { if (Number(e.target.value) === 0) e.target.select(); }}
           onBlur={() => { setText(null); onBlur?.(); }}
         />
-        {suffix && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-400">{suffix}</span>}
+        {suffix && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-stone-500">{suffix}</span>}
       </div>
     </FieldShell>
   );

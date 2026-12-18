@@ -47,7 +47,7 @@ export function ExpenseModal({ expense, extraCategories = [], onClose, onSaved }
         <Controller control={control} name="amount_vnd" render={({ field }) => <MoneyInput label="Số tiền đã thanh toán" required value={field.value} onChange={field.onChange} error={errors.amount_vnd?.message} />} />
         <Input label="Ngày chi" type="date" {...register('expense_date')} error={errors.expense_date?.message} />
         <Input label="Ghi chú" {...register('note')} />
-        <p className="text-xs text-slate-500">Phí cân, ký gửi, ship kho về nhà và ship nội địa Trung Quốc nhập ở từng đơn nhập hàng, không nhập lại ở đây để tránh trừ hai lần.</p>
+        <p className="text-xs text-stone-500">Phí cân, ký gửi, ship kho về nhà và ship nội địa Trung Quốc nhập ở từng đơn nhập hàng, không nhập lại ở đây để tránh trừ hai lần.</p>
       </form>
     </Modal>
   );

@@ -1,0 +1,40 @@
+
+{
+ "steps": 382,
+ "bothOk": 164,
+ "bothFailSame": 152,
+ "bothFailPermission": 66,
+ "mismatches": 0,
+ "byOp": {
+  "orderNew": 43,
+  "orderEdit": 23,
+  "cancel": 21,
+  "payment": 35,
+  "adjust": 14,
+  "settings": 9,
+  "importNew": 43,
+  "deliver": 28,
+  "importCancel": 8,
+  "importReceive": 38,
+  "ship": 12,
+  "importEdit": 22,
+  "shippingInfo": 13,
+  "importFees": 16,
+  "importRecost": 9,
+  "setShipped": 6,
+  "importDelete": 18,
+  "importStatus": 8,
+  "returns": 16
+ },
+ "finalCounts": {
+  "products": 5,
+  "orders": 34,
+  "items": 64,
+  "payments": 28,
+  "imports": 35,
+  "importItems": 76,
+  "movements": 137,
+  "customers": 16,
+  "store": 1
+ }
+}

@@ -54,17 +54,17 @@ export default function ExpensesPage() {
       {res.error && !res.data ? <Card><ErrorState message={res.error} onRetry={res.reload} /></Card> : (
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
-            <Card><p className="text-xs text-slate-500">Tổng chi phí trong kỳ</p><p className="text-xl font-bold tabular-nums text-red-600">{formatVND(total)}</p></Card>
-            <Card><p className="text-xs text-slate-500">Số khoản chi</p><p className="text-xl font-bold tabular-nums">{formatNumber(rows.length)}</p></Card>
-            <Card><p className="text-xs text-slate-500">Loại chi nhiều nhất</p><p className="truncate text-xl font-bold">{groups[0]?.category ?? '—'}</p></Card>
+            <Card><p className="text-xs text-stone-500">Tổng chi phí trong kỳ</p><p className="text-xl font-bold tabular-nums text-red-600">{formatVND(total)}</p></Card>
+            <Card><p className="text-xs text-stone-500">Số khoản chi</p><p className="text-xl font-bold tabular-nums">{formatNumber(rows.length)}</p></Card>
+            <Card><p className="text-xs text-stone-500">Loại chi nhiều nhất</p><p className="truncate text-xl font-bold">{groups[0]?.category ?? '—'}</p></Card>
           </div>
           <div className="grid gap-4 lg:grid-cols-3">
             <Card title="Thống kê theo loại" className="lg:col-span-1">
-              {groups.length === 0 ? <p className="py-4 text-center text-sm text-slate-500">Chưa có chi phí trong kỳ.</p> : (
+              {groups.length === 0 ? <p className="py-4 text-center text-sm text-stone-500">Chưa có chi phí trong kỳ.</p> : (
                 <ul className="space-y-2 text-sm">
                   {groups.map((g) => (
                     <li key={g.category}>
-                      <div className="flex justify-between gap-2"><span className="min-w-0 truncate">{g.category} <span className="text-xs text-slate-500">({g.count})</span></span><b className="tabular-nums">{formatVND(g.total)}</b></div>
+                      <div className="flex justify-between gap-2"><span className="min-w-0 truncate">{g.category} <span className="text-xs text-stone-500">({g.count})</span></span><b className="tabular-nums">{formatVND(g.total)}</b></div>
                       <div className="mt-1 h-1.5 rounded-full bg-brand-50"><div className="h-1.5 rounded-full bg-brand-500" style={{ width: `${total > 0 ? Math.max(2, Math.round((g.total / total) * 100)) : 0}%` }} /></div>
                     </li>
                   ))}
